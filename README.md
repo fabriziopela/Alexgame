@@ -1,6 +1,6 @@
 # Alex the Miner
 
-Platform 3D a blocchi a scorrimento orizzontale, pensato per smartphone tenuti in orizzontale e giocabile dal browser. Questa è una **beta (0.9.0)**.
+Platform 3D a blocchi a scorrimento orizzontale, pensato per smartphone tenuti in orizzontale e giocabile dal browser. Questa è una **beta (0.10.0)**.
 
 Alex è un minatore armato di piccone. Deve attraversare 10 livelli tra foreste, deserti e miniere entro 2 minuti per livello. Lungo il percorso evita buche, lava e spuntoni e affronta zombie e mummie.
 
@@ -22,24 +22,61 @@ Alex è un minatore armato di piccone. Deve attraversare 10 livelli tra foreste,
   - ❤ **Cuore**: un cuore in più, fino a un massimo di 3. Se i cuori sono già al massimo, dà punti.
   - ⛏ **Piccone-boomerang**: per 20 secondi "Colpisci" lancia il piccone, che va avanti e poi torna.
   - ★ **Invincibilità**: per 5 secondi Alex è immune ai danni ed elimina i nemici al contatto.
-- **Nemici**:
-  - gli **zombie** vanno incontro ad Alex;
-  - le **mummie** caricano dopo un segnale: gli occhi si illuminano;
-  - nei livelli avanzati entrambi resistono a più colpi.
+  - Con il piccone-boomerang attivo, se c'è un blocco subito davanti Alex lo scava con un colpo normale.
+- **Monete**: se ne ottiene 1 ogni 200 punti fatti in un livello. Altre sono nascoste nei blocchi: venature d'oro, casse, muri. Si tengono anche se il livello è perso o abbandonato.
+
+### Nemici
+
+| Nemico | Da quale livello | Comportamento | Colpi |
+|---|---|---|---|
+| Zombie | 1 | va incontro ad Alex | 1–2 |
+| Mummia | 4 | carica dopo un segnale (occhi luminosi) | 2–3 |
+| Pipistrello | 3 (miniere) | vola e scende in picchiata quando Alex è sotto | 1 |
+| Scorpione | 4 | alza la coda e scatta | 2 |
+| Fantasma | 7 | attraversa i blocchi; da trasparente non colpisce e non si può colpire | 2 |
+| Zombie con elmetto | 7 | più veloce e più resistente | zombie + 1 |
+| Golem di pietra | 8 (raro) | lento, carica a spallate | 5 |
+| Salamandra | 9 | sputa palle di fuoco ad arco (si distruggono col piccone) | 2 |
+
+### Trappole
+
+Ogni trappola toglie un cuore e avvisa prima di colpire. L'invincibilità protegge da tutte.
+
+| Trappola | Livelli | Come evitarla |
+|---|---|---|
+| Massi dal soffitto | 3, 6, 9, 10 | tremano quando Alex passa sotto: continua a correre |
+| Tronchi rotolanti | 2, 7 | saltali o rompili col piccone |
+| Ghigliottine | 5, 7, 8 | aspetta che la lama risalga (luce rossa = sta per cadere) |
+| Presse di pietra | 6, 9, 10 | come la ghigliottina, ma larghe 2 blocchi |
+| Ascia a pendolo | 8, 10 | passa quando è dall'altra parte |
+| Dardi | 8, 10 | partono all'altezza dei piedi: saltali |
+| Getti di fuoco | 9, 10 | le scintille avvisano che la fiamma sta per uscire |
+
+## Negozio
+
+Dalla schermata iniziale → **NEGOZIO**. Ogni potenziamento ha 3 livelli da comprare in ordine. Si compra con due tocchi: COMPRA e poi CONFERMA.
+
+| | Livello 1 | Livello 2 | Livello 3 |
+|---|---|---|---|
+| **Piccone** | 50 — pietra rotta con un colpo | 200 — raggio del colpo di 2 blocchi | 500 — mostri eliminati con un colpo |
+| **Invincibilità** | 30 — durata 10 s | 300 — durata 15 s | 500 — distrugge i blocchi che ostacolano Alex |
+| **Piccone-boomerang** | 50 — gittata +50% | 200 — due picconi per lancio | 300 — ritorno più veloce |
+
+Una partita completa ai 10 livelli frutta circa 400 monete (circa 150 dal punteggio e circa 250 nascoste). Per comprare tutto (2.130 monete) servono quindi circa 5–6 partite complete.
 
 ## I 10 livelli
 
 | # | Ambiente | Novità |
 |---|---|---|
 | 1 | La Foresta | tutorial, zombie lenti |
-| 2 | Tramonto nel Bosco | piattaforme sospese |
-| 3 | Ingresso della Miniera | buio, lava, muri da scavare |
-| 4 | Il Deserto | arrivano le mummie |
-| 5 | Le Dune | spuntoni |
-| 6 | Miniera Profonda | zombie da 2 colpi, lava frequente |
-| 7 | La Foresta di Notte | spuntoni a scomparsa |
-| 8 | La Tomba Perduta | mummie da 3 colpi, corridoi stretti |
-| 9 | Miniera di Lava | lava ovunque |
+| 2 | Tramonto nel Bosco | piattaforme sospese, tronchi rotolanti |
+| 3 | Ingresso della Miniera | buio, lava, muri da scavare, pipistrelli, massi |
+| 4 | Il Deserto | mummie e scorpioni |
+| 5 | Le Dune | spuntoni, ghigliottine |
+| 6 | Miniera Profonda | zombie da 2 colpi, presse, massi |
+| 7 | La Foresta di Notte | spuntoni a scomparsa, fantasmi, zombie con elmetto |
+| 8 | La Tomba Perduta | mummie da 3 colpi, golem, pendoli, dardi |
+| 9 | Miniera di Lava | lava ovunque, salamandre, getti di fuoco |
 | 10 | L'Abisso | tutto insieme |
 
 I livelli completati restano sbloccati sul dispositivo, insieme a miglior tempo e punteggio.
@@ -87,6 +124,14 @@ node tests/e2e/flow.mjs <cartella-screenshot>
 ```
 
 ```bash
+node tests/e2e/shop.mjs
+```
+
+```bash
+node tests/e2e/lifecycle.mjs
+```
+
+```bash
 node tests/e2e/offline.mjs
 ```
 
@@ -109,12 +154,15 @@ Tutti i parametri dei livelli si trovano in `src/world/levels.js`:
 | `length` | lunghezza del livello in blocchi |
 | `maxGap` | larghezza massima delle buche (al massimo 4) |
 | `enemyRate`, `enemyMix`, `enemySpeed` | quantità, tipo e velocità dei nemici |
-| `zombieHp`, `mummyHp` | colpi necessari per eliminare i nemici |
+| `zombieHp`, `mummyHp` | colpi necessari per eliminare zombie e mummie (gli altri mostri sono in `src/game/enemies.js`) |
+| `traps` | trappole del livello e loro frequenza (ognuna compare almeno una volta) |
 | `bonusRate`, `powerTable` | frequenza dei blocchi bonus e probabilità di ciascun potenziamento |
 | `weights` | frequenza dei tratti di percorso (buche, lava, muri, gallerie…) |
 | `seed` | variante del percorso: cambiandolo si ottiene un livello diverso |
 
 Dopo ogni modifica si eseguono `npm test` e `node tools/balance-report.mjs`.
+
+Prezzi ed effetti del negozio sono in `src/game/upgrades.js`; le monete per punto in `src/game/economy.js`.
 
 Il generatore scarta da solo i percorsi impossibili e rigenera il livello. Il test di bilanciamento verifica che il giocatore automatico completi ogni livello in 75–95 s (85–100 s nei livelli 8–10). Per un giocatore medio questo corrisponde a circa 100–115 s.
 
@@ -137,7 +185,8 @@ index.html, css/style.css     pagina e interfaccia
 src/config.js                 titolo, fisica, regole, punteggi
 src/core/                     PRNG, comandi, audio sintetizzato, salvataggi
 src/world/                    blocchi, griglia, ricette, generatore, validatore
-src/game/                     fisica, minatore, nemici, boomerang, power-up, sessione, bot
+src/game/                     fisica, minatore, nemici, trappole, proiettili, boomerang, power-up,
+                              potenziamenti, monete, sessione, bot
 src/render/                   texture pixel, blocchi 3D, personaggi voxel, particelle, scena
 src/ui/                       HUD, schermate, pulsanti touch
 vendor/three.module.min.js    Three.js 0.187 (licenza MIT)
