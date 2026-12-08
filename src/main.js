@@ -17,7 +17,10 @@ const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const MAX_STEPS = 5;
 
-const SOUND_EVENTS = new Set(['jump', 'swing', 'chip', 'break', 'bonus', 'pickup', 'hurt', 'enemyHit', 'enemyDie', 'windup', 'throw', 'clink', 'tick', 'starOn', 'respawn', 'win', 'lose']);
+const SOUND_EVENTS = new Set(['jump', 'swing', 'chip', 'break', 'bonus', 'pickup', 'hurt', 'enemyHit', 'enemyDie', 'windup', 'throw', 'clink', 'tick', 'starOn', 'respawn', 'win', 'lose',
+  'coin', 'coinBlock', 'batDive', 'scorpionDash', 'ghost', 'fireball', 'rockShake', 'rockShatter', 'log', 'logBreak', 'blade', 'crusher', 'pendulum', 'dart', 'fire', 'projectileHit']);
+/** Suono da riprodurre per un evento (la carica del golem ha un verso proprio). */
+const soundFor = (e) => (e.type === 'windup' && e.enemy === 'golem' ? 'golem' : e.type);
 
 class App {
   constructor() {
@@ -213,7 +216,7 @@ class App {
       const events = s.drainEvents();
       if (events.length) {
         this.renderer.handleEvents(events);
-        for (const e of events) if (SOUND_EVENTS.has(e.type)) this.audio.play(e.type);
+        for (const e of events) if (SOUND_EVENTS.has(e.type)) this.audio.play(soundFor(e));
       }
       if (this.state === 'playing' && (s.status === 'won' || s.status === 'lost')) this.finish();
       if (this.state !== 'title' && this.state !== 'levels') this.hud.update(s, dt);

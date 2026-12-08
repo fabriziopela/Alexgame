@@ -76,7 +76,9 @@ export class Enemy {
     this.anim += dt;
     this.flash = Math.max(0, this.flash - dt);
     this.cooldown = Math.max(0, this.cooldown - dt);
+    const wasVisible = this.visible;
     this.updateVisibility(dt);
+    if (this.type === 'ghost' && this.visible && !wasVisible) session.emit('ghost', { x: b.x, y: b.y });
 
     if (this.state === 'hit') {
       this.timer -= dt;

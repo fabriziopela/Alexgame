@@ -102,6 +102,24 @@ export class GameAudio {
       case 'win': [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => this.tone(NOTE(72 + n), 0.22, { delay: i * 0.11, vol: 0.22 })); break;
       case 'lose': [0, -3, -6, -10].forEach((n, i) => this.tone(NOTE(64 + n), 0.3, { type: 'triangle', delay: i * 0.18, vol: 0.25 })); break;
       case 'click': this.tone(660, 0.05, { type: 'square', vol: 0.1 }); break;
+      case 'coin': this.tone(NOTE(88), 0.06, { type: 'square', vol: 0.12 }); this.tone(NOTE(95), 0.1, { type: 'square', vol: 0.12, delay: 0.05 }); break;
+      case 'coinBlock': [0, 5, 9].forEach((n, i) => this.tone(NOTE(84 + n), 0.08, { type: 'triangle', vol: 0.15, delay: i * 0.04 })); break;
+      case 'buy': [0, 4, 7, 12, 16].forEach((n, i) => this.tone(NOTE(76 + n), 0.12, { type: 'square', vol: 0.14, delay: i * 0.06 })); break;
+      case 'batDive': this.tone(1800, 0.12, { type: 'square', slide: 1.4, vol: 0.06 }); this.tone(2200, 0.08, { type: 'square', vol: 0.05, delay: 0.08 }); break;
+      case 'scorpionDash': this.burst(0.15, { freq: 4000, q: 4, vol: 0.12 }); this.tone(300, 0.1, { type: 'sawtooth', slide: 2, vol: 0.1 }); break;
+      case 'ghost': this.tone(330, 0.6, { type: 'sine', slide: 1.5, vol: 0.08 }); this.tone(495, 0.6, { type: 'sine', slide: 0.7, vol: 0.06 }); break;
+      case 'fireball': this.burst(0.3, { freq: 500, q: 0.6, vol: 0.2 }); this.tone(180, 0.25, { type: 'sawtooth', slide: 0.5, vol: 0.12 }); break;
+      case 'golem': this.tone(70, 0.6, { type: 'sawtooth', slide: 0.6, vol: 0.25 }); this.burst(0.4, { freq: 200, vol: 0.2 }); break;
+      case 'rockShake': this.burst(0.5, { freq: 150, q: 0.5, vol: 0.18 }); break;
+      case 'rockShatter': this.burst(0.35, { freq: 400, q: 0.6, vol: 0.35 }); this.tone(90, 0.2, { type: 'triangle', slide: 0.5, vol: 0.25 }); break;
+      case 'log': this.burst(0.5, { freq: 250, q: 0.8, vol: 0.15 }); break;
+      case 'logBreak': this.burst(0.2, { freq: 700, q: 1, vol: 0.3 }); break;
+      case 'blade': this.tone(1400, 0.05, { type: 'square', vol: 0.1 }); this.burst(0.18, { freq: 3500, q: 2, vol: 0.16, delay: 0.05 }); break;
+      case 'crusher': this.tone(60, 0.35, { type: 'square', slide: 0.5, vol: 0.3 }); this.burst(0.3, { freq: 120, vol: 0.3 }); break;
+      case 'pendulum': this.burst(0.25, { freq: 2500, q: 3, vol: 0.06 }); break;
+      case 'dart': this.burst(0.08, { freq: 3000, q: 5, vol: 0.12 }); this.tone(900, 0.08, { type: 'square', slide: 0.6, vol: 0.06 }); break;
+      case 'fire': this.burst(0.8, { freq: 350, q: 0.4, vol: 0.25 }); break;
+      case 'projectileHit': this.burst(0.1, { freq: 1200, q: 1, vol: 0.12 }); break;
       default: break;
     }
   }
