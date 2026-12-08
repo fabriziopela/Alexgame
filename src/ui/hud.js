@@ -50,7 +50,7 @@ export class Hud {
     const sc = String(Math.round(this.shownScore));
     if (this.last.score !== sc) { this.score.textContent = sc; this.last.score = sc; }
     let kind = null, frac = 0;
-    if (p.star > 0) { kind = 'star'; frac = p.star / RULES.STAR_TIME; }
+    if (p.star > 0) { kind = 'star'; frac = p.star / (s.fx?.starTime || RULES.STAR_TIME); }
     else if (p.boomerang > 0) { kind = 'boomerang'; frac = p.boomerang / RULES.BOOMERANG_TIME; }
     if (this.last.power !== kind) {
       this.power.classList.toggle('hidden', !kind);

@@ -3,6 +3,7 @@ import { GAME_TITLE, GAME_VERSION, PHYS } from './config.js';
 import { LEVELS } from './world/levels.js';
 import { generateLevel } from './world/generator.js';
 import { Session } from './game/session.js';
+import { upgradeEffects } from './game/upgrades.js';
 import { Renderer } from './render/scene.js';
 import { THEMES } from './render/themes.js';
 import { Input } from './core/input.js';
@@ -125,7 +126,7 @@ class App {
   startLevel(id) {
     this.levelId = Math.max(1, Math.min(LEVELS.length, id));
     const recipe = LEVELS[this.levelId - 1];
-    this.session = new Session(generateLevel(recipe));
+    this.session = new Session(generateLevel(recipe), upgradeEffects(this.save.upgrades));
     this.renderer.start(this.session);
     this.hud.reset();
     this.hud.update(this.session, 0);

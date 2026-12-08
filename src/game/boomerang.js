@@ -4,12 +4,19 @@ import { TILE_INFO } from '../world/tiles.js';
 import { aabbOverlap } from './physics.js';
 
 export class Boomerang {
-  constructor(player) {
+  /** @param {{range?:number, returnMult?:number, angleDeg?:number}} opts */
+  constructor(player, { range = RULES.BOOMERANG_RANGE, returnMult = 1, angleDeg = 0 } = {}) {
     const p = player.body;
     this.dir = player.facing;
     this.x = p.x + this.dir * 0.4;
     this.y = p.y + 1.0;
     this.startX = this.x;
+    this.startY = this.y;
+    this.range = range;
+    this.returnMult = returnMult;
+    const a = (angleDeg * Math.PI) / 180;
+    this.ux = Math.cos(a) * this.dir;
+    this.uy = Math.sin(a);
     this.returning = false;
     this.alive = true;
     this.age = 0;
@@ -27,14 +34,15 @@ export class Boomerang {
     const p = session.player.body;
     const speed = RULES.BOOMERANG_SPEED;
     if (!this.returning) {
-      this.x += this.dir * speed * dt;
-      if (Math.abs(this.x - this.startX) >= RULES.BOOMERANG_RANGE) this.turnBack();
+      this.x += this.ux * speed * dt;
+      this.y += this.uy * speed * dt;
+      if (Math.hypot(this.x - this.startX, this.y - this.startY) >= this.range) this.turnBack();
     } else {
       const tx = p.x, ty = p.y + 1.0;
       const dx = tx - this.x, dy = ty - this.y;
       const d = Math.hypot(dx, dy);
       if (d < 0.6 || this.age > 4) { this.alive = false; session.emit('catch', { x: this.x, y: this.y }); return; }
-      const s = Math.min(d, speed * 1.15 * dt);
+      const s = Math.min(d, speed * 1.15 * this.returnMult * dt);
       this.x += (dx / d) * s;
       this.y += (dy / d) * s;
     }

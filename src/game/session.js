@@ -6,20 +6,22 @@ import { Enemy } from './enemies.js';
 import { Boomerang } from './boomerang.js';
 import { Pickup } from './pickups.js';
 import { aabbOverlap, SPIKE_H } from './physics.js';
+import { BASE_FX } from './upgrades.js';
 
 const PIT_Y = 1;
 const SPIKE_CYCLE = 3.5;
 const SPIKE_UP = 2.0;
 
 export class Session {
-  constructor(level) {
+  constructor(level, fx = BASE_FX) {
     this.level = level;
+    this.fx = fx;
     this.recipe = level.recipe;
     this.grid = level.grid;
     this.player = new Player(level.spawn.x, level.spawn.y);
     this.enemies = level.enemies.map((e) => new Enemy(e.type, e.x, e.y, level.recipe));
     this.pickups = [];
-    this.boomerang = null;
+    this.boomerangs = [];
     this.time = level.recipe.time;
     this.elapsed = 0;
     this.score = 0;
@@ -45,8 +47,30 @@ export class Session {
     return Math.max(0, Math.min(1, (this.player.body.x - a) / (b - a)));
   }
 
-  boomerangActive() { return this.boomerang !== null; }
-  spawnBoomerang(player) { this.boomerang = new Boomerang(player); }
+  boomerangActive() { return this.boomerangs.length > 0; }
+  spawnBoomerang(player) {
+    const opts = { range: this.fx.boomerangRange, returnMult: this.fx.boomerangReturn };
+    this.boomerangs.push(new Boomerang(player, opts));
+    if (this.fx.boomerangDouble) this.boomerangs.push(new Boomerang(player, { ...opts, angleDeg: 25 }));
+  }
+
+  /** Invincibilità livello 3: rompe i blocchi rompibili che Alex tocca. */
+  starSmash() {
+    const p = this.player, b = p.body, g = this.grid;
+    const cells = [];
+    const dir = b.vx !== 0 ? Math.sign(b.vx) : p.facing;
+    const cx = Math.floor(b.x + dir * (b.w / 2 + 0.15));
+    for (let y = Math.floor(b.y + 0.05); y <= Math.floor(b.y + b.h - 0.05); y++) cells.push([cx, y]);
+    if (b.vy > 0) for (const x of [Math.floor(b.x - b.w / 2 + 0.05), Math.floor(b.x + b.w / 2 - 0.05)]) cells.push([x, Math.floor(b.y + b.h + 0.1)]);
+    for (const [x, y] of cells) {
+      const info = TILE_INFO[g.get(x, y)];
+      if (!info.solid || !info.breakable) continue;
+      const r = g.hit(x, y, 99);
+      if (!r) continue;
+      this.emit('break', { x, y, id: r.id, bonus: r.wasBonus });
+      this.onTileBroken(x, y, r);
+    }
+  }
 
   updateSpikes() {
     for (const rs of this.level.retractSpikes) {
@@ -90,12 +114,14 @@ export class Session {
 
     const p = this.player;
     const hadStar = p.star > 0;
+    if (hadStar && this.fx.starBreaksBlocks) this.starSmash();
     p.update(dt, input, this);
     if (hadStar && p.star <= 0) this.emit('starOff');
     this.cameraX = p.body.x;
 
     for (const e of this.enemies) e.update(dt, this);
-    if (this.boomerang) { this.boomerang.update(dt, this); if (!this.boomerang.alive) this.boomerang = null; }
+    for (const bm of this.boomerangs) bm.update(dt, this);
+    this.boomerangs = this.boomerangs.filter((bm) => bm.alive);
     for (const pk of this.pickups) {
       pk.update(dt, this);
       if (pk.alive && pk.age > 0.25 && aabbOverlap(p.body, pk.body)) this.applyPickup(pk);
@@ -172,6 +198,8 @@ export class Session {
   }
 
   damageEnemy(e, dir) {
+    if (e.canBeHit && !e.canBeHit()) return;
+    if (this.fx.oneHitKill && e.alive) e.hp = Math.min(e.hp, 1);
     e.damage(this, dir);
     if (!e.alive) this.scoreEnemy(e);
   }
@@ -192,7 +220,7 @@ export class Session {
       p.boomerang = RULES.BOOMERANG_TIME;
       this.score += SCORE.POWERUP;
     } else if (pk.kind === 'star') {
-      p.star = RULES.STAR_TIME;
+      p.star = this.fx.starTime;
       this.score += SCORE.POWERUP;
       this.emit('starOn');
     }

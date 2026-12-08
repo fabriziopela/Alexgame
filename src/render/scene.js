@@ -391,7 +391,7 @@ export class Renderer {
     for (const g of this.lavaGlows) g.material.opacity = 0.5 + Math.sin(this.time * 2 + g.x) * 0.12;
     // minatore
     this.miner.group.position.set(p.body.x, p.body.y, 0);
-    p._boomerangOut = !!s.boomerang;
+    p._boomerangOut = s.boomerangs.length > 0;
     this.miner.animate(p, dt);
     this.placeShadow(this.minerShadow, p.body);
     // nemici
@@ -423,10 +423,11 @@ export class Renderer {
     }
     for (const [pk, v] of this.pickupViews) if (!seen.has(pk)) { this.levelGroup.remove(v.group); disposeTree(v.group); this.pickupViews.delete(pk); }
     // piccone lanciato
-    if (s.boomerang) {
+    const bm = s.boomerangs[0];
+    if (bm) {
       this.thrown.group.visible = true;
-      this.thrown.group.position.set(s.boomerang.x, s.boomerang.y, 0.3);
-      this.thrown.group.rotation.z = -s.boomerang.spin * s.boomerang.dir;
+      this.thrown.group.position.set(bm.x, bm.y, 0.3);
+      this.thrown.group.rotation.z = -bm.spin * bm.dir;
     } else this.thrown.group.visible = false;
     // uscita
     this.exit.portal.material.opacity = 0.55 + Math.sin(this.time * 3) * 0.2;

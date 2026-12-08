@@ -1,6 +1,8 @@
 // Il minatore: movimento da platform, salto con aiuti, piccone, danni.
 import { PHYS, RULES } from '../config.js';
 import { makeBody, moveBody, aabbOverlap } from './physics.js';
+import { TILE_INFO } from '../world/tiles.js';
+import { BASE_FX } from './upgrades.js';
 
 const NO_INPUT = Object.freeze({ left: false, right: false, jump: false, jumpPressed: false, hit: false, hitPressed: false });
 const approach = (v, target, delta) => (v < target ? Math.min(v + delta, target) : Math.max(v - delta, target));
@@ -88,26 +90,30 @@ export class Player {
   }
 
   /** Box d'attacco del piccone (davanti al minatore). */
-  attackBox() {
+  attackBox(fx = BASE_FX) {
     const b = this.body;
-    return { x: b.x + this.facing * 0.85, y: b.y - 0.1, w: 1.3, h: 2.2 };
+    const extra = fx.reach - 1;
+    return { x: b.x + this.facing * (0.85 + extra / 2), y: b.y - 0.1, w: 1.3 + extra, h: 2.2 };
   }
 
   doSwing(session) {
     const b = this.body;
     const grid = session.grid;
+    const fx = session.fx || BASE_FX;
     session.emit('swing', { x: b.x, y: b.y, facing: this.facing });
-    const fx = Math.floor(b.x + this.facing * 0.9);
+    const col = Math.floor(b.x + this.facing * 0.9);
+    const cols = fx.reach === 2 ? [col, col + this.facing] : [col];
     const fy = Math.floor(b.y + 1e-6);
-    const cells = [[fx, fy], [fx, fy + 1], [fx, fy + 2]];
+    const cells = cols.flatMap((c) => [[c, fy], [c, fy + 1], [c, fy + 2]]);
     if (!b.onGround) cells.push([Math.floor(b.x), Math.floor(b.y + b.h + 0.1)]);
     for (const [x, y] of cells) {
-      const r = grid.hit(x, y);
+      const dmg = fx.oneHitStone && TILE_INFO[grid.get(x, y)].hp === 2 ? 2 : 1;
+      const r = grid.hit(x, y, dmg);
       if (!r) continue;
       session.emit(r.broken ? 'break' : 'chip', { x, y, id: r.id, bonus: r.wasBonus });
       if (session.onTileBroken && r.broken) session.onTileBroken(x, y, r);
     }
-    const box = this.attackBox();
+    const box = this.attackBox(fx);
     for (const e of session.enemies || []) {
       if (e.alive && aabbOverlap(box, e.body)) session.damageEnemy(e, this.facing);
     }
