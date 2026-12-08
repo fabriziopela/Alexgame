@@ -7,6 +7,7 @@ import { Boomerang } from './boomerang.js';
 import { Pickup } from './pickups.js';
 import { aabbOverlap, SPIKE_H } from './physics.js';
 import { BASE_FX } from './upgrades.js';
+import { createTrap, trapInRange } from './traps.js';
 
 const PIT_Y = 1;
 const SPIKE_CYCLE = 3.5;
@@ -22,6 +23,7 @@ export class Session {
     this.enemies = level.enemies.map((e) => new Enemy(e.type, e.x, e.y, level.recipe));
     this.pickups = [];
     this.projectiles = [];
+    this.traps = (level.traps || []).map(createTrap);
     this.boomerangs = [];
     this.time = level.recipe.time;
     this.elapsed = 0;
@@ -141,6 +143,17 @@ export class Session {
       if (p.star > 0) { e.kill(this, true); this.scoreEnemy(e); }
       else this.hurtPlayer(e.body.x);
     }
+    // Trappole (solo vicino alla camera).
+    for (const tr of this.traps) {
+      if (!trapInRange(tr, this.cameraX)) continue;
+      tr.update(dt, this);
+      for (const box of tr.hurtBoxes()) {
+        if (!aabbOverlap(hitBox, box)) continue;
+        this.hurtPlayer(tr.x);
+        if (tr.onHitPlayer) tr.onHitPlayer(this, box);
+        break;
+      }
+    }
     // Proiettili.
     for (const pr of this.projectiles) {
       pr.update(dt, this);
@@ -227,8 +240,9 @@ export class Session {
     }
   }
 
-  /** Distrugge i proiettili nel riquadro (colpo di piccone o boomerang). */
+  /** Distrugge proiettili, tronchi e massi in caduta nel riquadro (piccone o boomerang). */
   smashProjectiles(box) {
+    for (const tr of this.traps) for (const hb of tr.hittable()) if (aabbOverlap(box, hb)) tr.smash(this, hb);
     for (const pr of this.projectiles) {
       if (pr.alive && aabbOverlap(box, pr.box)) { pr.alive = false; this.emit('projectileHit', { x: pr.x, y: pr.y, kind: pr.kind }); }
     }

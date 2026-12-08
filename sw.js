@@ -22,6 +22,7 @@ const FILES = [
   './src/game/player.js',
   './src/game/projectiles.js',
   './src/game/session.js',
+  './src/game/traps.js',
   './src/game/upgrades.js',
   './src/main.js',
   './src/render/blocks.js',
