@@ -28,6 +28,8 @@ export class Shop {
     if (now < this.lockUntil) return; // evita doppi acquisti con tocchi ripetuti
     if (this.pending !== key) {
       this.pending = key;
+      // la conferma richiede un secondo tocco deliberato, non un doppio tocco rapido
+      this.lockUntil = now + LOCK_MS;
       clearTimeout(this.pendingTimer);
       this.pendingTimer = setTimeout(() => { this.pending = null; this.render(); }, CONFIRM_MS);
       this.render();

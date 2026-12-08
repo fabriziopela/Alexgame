@@ -210,8 +210,11 @@ export const SEGMENTS = {
   pendulumHall(ctx) {
     if (!ctx.recipe.indoor) return SEGMENTS.flat(ctx);
     const x0 = ctx.x;
-    flatRun(ctx, 9);
-    const x = x0 + 4;
+    // sala bassa e larga: l'ascia resta in vista e oscilla solo sopra terreno piano
+    flatRun(ctx, 1);
+    flatRun(ctx, 11, { ceil: LOW_CEIL });
+    flatRun(ctx, 1);
+    const x = x0 + 6;
     ctx.addTrap({ type: 'pendulum', x: x + 0.5, y: ctx.groundY, top: ceilingAbove(ctx, x, ctx.groundY), phase: ctx.rng.next() * 2.6 });
   },
   dartWall(ctx) {

@@ -23,6 +23,7 @@ export const ENEMY_DEFS = {
 
 const GHOST_VISIBLE = 2.5;
 const GHOST_HIDDEN = 1.5;
+const GHOST_FADE_IN = 0.3; // il fantasma diventa pericoloso solo a comparsa completata
 
 export class Enemy {
   constructor(type, x, y, recipe) {
@@ -44,18 +45,21 @@ export class Enemy {
     this.anim = (x * 7.3) % 10;
     this.home = { x, y };
     this.visible = true;
+    this.visibleFor = 99;
     this.cycle = (x * 0.37) % (GHOST_VISIBLE + GHOST_HIDDEN);
   }
 
   /** Il fantasma trasparente non può essere colpito. */
   canBeHit() { return this.alive && this.visible; }
   /** Il contatto fa male solo se il mostro è vivo, attivo e visibile. */
-  harmful() { return this.alive && this.active && this.visible; }
+  harmful() { return this.alive && this.active && this.visible && (this.type !== 'ghost' || this.visibleFor >= GHOST_FADE_IN); }
 
   updateVisibility(dt) {
     if (this.type !== 'ghost') return;
     this.cycle = (this.cycle + dt) % (GHOST_VISIBLE + GHOST_HIDDEN);
+    const was = this.visible;
     this.visible = this.cycle < GHOST_VISIBLE;
+    this.visibleFor = this.visible ? (was ? this.visibleFor + dt : 0) : 0;
   }
 
   /** true se davanti (nella direzione d) c'è un bordo, un muro o un pericolo. */

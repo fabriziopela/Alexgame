@@ -32,8 +32,16 @@ await page.waitForFunction(() => document.querySelector('#screen-shop.show'));
 await shot('1-open');
 assert.match(await text('#shop-coins'), /260/);
 
+// doppio tocco rapido su COMPRA: chiede conferma ma non compra
+await page.$eval('[data-buy="boomerang"]', (b) => { b.click(); });
+await page.$eval('[data-buy="boomerang"]', (b) => { b.click(); });
+assert.equal((await saved()).coins, 260, 'quick double tap on COMPRA must not buy');
+assert.match(await text('[data-buy="boomerang"]'), /CONFERMA/);
+await page.waitForTimeout(500);
+
 // primo tocco: chiede conferma, non scala
 await page.tap('[data-buy="pickaxe"]');
+await page.waitForTimeout(450);
 assert.match(await text('[data-buy="pickaxe"]'), /CONFERMA/);
 assert.equal((await saved()).coins, 260);
 // conferma
@@ -43,7 +51,9 @@ assert.equal((await saved()).upgrades.pickaxe, 1);
 assert.equal(await page.$$eval('[data-key="pickaxe"] .pip.on', (e) => e.length), 1);
 
 // livello 2 (200): richiesta + doppio tocco rapido sulla conferma → un solo acquisto
+await page.waitForTimeout(500);
 await page.tap('[data-buy="pickaxe"]');
+await page.waitForTimeout(450);
 await page.$eval('[data-buy="pickaxe"]', (b) => { b.click(); b.click(); b.click(); });
 const s2 = await saved();
 assert.equal(s2.upgrades.pickaxe, 2, 'bought level 2 once');

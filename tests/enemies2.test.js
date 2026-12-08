@@ -70,7 +70,7 @@ test('ghost hurts only when visible', () => {
   assert.equal(s.player.hearts, 3);
   g.cycle = 0; g.updateVisibility(0);
   assert.equal(g.visible, true);
-  s.update(DT, inp());
+  run(s, 0.4); // dopo la comparsa completa (0,3 s)
   assert.equal(s.player.hearts, 2);
 });
 

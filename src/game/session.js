@@ -67,9 +67,12 @@ export class Session {
     const cx = Math.floor(b.x + dir * (b.w / 2 + 0.15));
     for (let y = Math.floor(b.y + 0.05); y <= Math.floor(b.y + b.h - 0.05); y++) cells.push([cx, y]);
     if (b.vy > 0) for (const x of [Math.floor(b.x - b.w / 2 + 0.05), Math.floor(b.x + b.w / 2 - 0.05)]) cells.push([x, Math.floor(b.y + b.h + 0.1)]);
+    const cg = this.level.colGround;
     for (const [x, y] of cells) {
       const info = TILE_INFO[g.get(x, y)];
       if (!info.solid || !info.breakable) continue;
+      // mai sotto la superficie calpestabile: niente tunnel nel terreno
+      if (cg && (cg[x] < 0 || y < cg[x])) continue;
       const r = g.hit(x, y, 99);
       if (!r) continue;
       this.emit('break', { x, y, id: r.id, bonus: r.wasBonus });

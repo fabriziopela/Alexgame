@@ -58,7 +58,7 @@ export const LEVELS = [
   },
   {
     ...base, id: 8, hint: 'Le mummie della tomba resistono a tre colpi. Usa il piccone-boomerang!', name: 'La Tomba Perduta', theme: 'tomb', indoor: true, seed: 8808,
-    length: 385, maxGap: 4, enemyRate: 0.56, enemyMix: { zombie: 0.1, mummy: 0.5, scorpion: 0.2, ghost: 0.12, golem: 0.08 }, enemySpeed: 2.35,
+    length: 378, maxGap: 4, enemyRate: 0.56, enemyMix: { zombie: 0.1, mummy: 0.5, scorpion: 0.2, ghost: 0.12, golem: 0.08 }, enemySpeed: 2.35,
     zombieHp: 2, mummyHp: 3, bonusRate: 0.32, powerTable: { heart: 4, boomerang: 3, star: 2 },
     traps: { guillotine: 1, pendulum: 1, darts: 1 },
     weights: { flat: 2, stepUp: 2, stepDown: 2, gap: 2, lavaGap: 1, spikeRow: 3, retractSpikes: 3, digWall: 3, lowTunnel: 3, enemyGroup: 3, bonusNiche: 2 },
