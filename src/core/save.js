@@ -1,7 +1,8 @@
 // Salvataggi sul dispositivo. Ogni accesso è protetto: senza storage il gioco funziona.
 export const SAVE_KEY = 'alex-the-miner/save/v1';
 const LEVEL_COUNT = 10;
-const defaults = () => ({ unlocked: 1, best: {}, audio: true });
+const defaults = () => ({ unlocked: 1, best: {}, audio: true, coins: 0, upgrades: { pickaxe: 0, star: 0, boomerang: 0 } });
+const MAX_UPGRADE = 3;
 
 function defaultStorage() {
   try { return globalThis.localStorage; } catch { return undefined; }
@@ -16,6 +17,13 @@ export function loadSave(storage = defaultStorage()) {
     const out = defaults();
     if (Number.isInteger(d.unlocked)) out.unlocked = Math.max(1, Math.min(LEVEL_COUNT, d.unlocked));
     if (typeof d.audio === 'boolean') out.audio = d.audio;
+    if (Number.isFinite(d.coins)) out.coins = Math.max(0, Math.floor(d.coins));
+    if (d.upgrades && typeof d.upgrades === 'object') {
+      for (const k of Object.keys(out.upgrades)) {
+        const v = d.upgrades[k];
+        if (Number.isFinite(v)) out.upgrades[k] = Math.max(0, Math.min(MAX_UPGRADE, Math.floor(v)));
+      }
+    }
     if (d.best && typeof d.best === 'object' && !Array.isArray(d.best)) {
       for (const [k, v] of Object.entries(d.best)) {
         if (v && Number.isFinite(v.time) && Number.isFinite(v.score)) out.best[k] = { time: v.time, score: v.score };
@@ -41,4 +49,10 @@ export function recordResult(save, id, time, score) {
   };
   save.unlocked = Math.min(LEVEL_COUNT, Math.max(save.unlocked, id + 1));
   return { newRecord };
+}
+
+/** Aggiunge monete intere al salvataggio (valori negativi ignorati). */
+export function creditCoins(save, n) {
+  const v = Math.floor(n);
+  if (v > 0) save.coins += v;
 }

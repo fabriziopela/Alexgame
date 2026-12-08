@@ -1,7 +1,7 @@
 // Service worker: funzionamento offline (cache-first).
 // A ogni rilascio aggiornare GAME_VERSION in src/config.js e qui sotto (un test verifica che coincidano):
 // il cambio di questo file fa scaricare la nuova versione ai tester.
-const CACHE = 'alex-the-miner-0.9.0-beta';
+const CACHE = 'alex-the-miner-0.10.0-beta';
 const FILES = [
   './',
   './index.html',
@@ -20,6 +20,7 @@ const FILES = [
   './src/game/pickups.js',
   './src/game/player.js',
   './src/game/session.js',
+  './src/game/upgrades.js',
   './src/main.js',
   './src/render/blocks.js',
   './src/render/models.js',
