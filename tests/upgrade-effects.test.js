@@ -119,3 +119,15 @@ test('session defaults to base effects', () => {
   const lv = { recipe, grid: flatGrid(), spawn: { x: 5.5, y: 2 }, exitX: 50, enemies: [], bonusLoot: new Map(), retractSpikes: [] };
   assert.equal(new Session(lv).fx.reach, 1);
 });
+
+test('with boomerang power a block right in front is still dug', () => {
+  const s = session(fx(0, 0, 0));
+  s.player.boomerang = 20;
+  s.grid.set(6, 2, T.DIRT);
+  swing(s);
+  assert.equal(s.grid.get(6, 2), T.AIR);
+  assert.equal(s.boomerangs.length, 0);
+  run(s, 0.4);
+  swing(s);
+  assert.equal(s.boomerangs.length, 1, 'open space: throws');
+});

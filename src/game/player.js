@@ -63,7 +63,8 @@ export class Player {
 
     // Piccone.
     if (input.hitPressed && this.swing <= 0 && this.throwAnim <= 0) {
-      if (this.boomerang > 0) {
+      // con il boomerang si lancia, ma un blocco subito davanti si scava col colpo normale
+      if (this.boomerang > 0 && !this.blockInFront(session.grid)) {
         if (!session.boomerangActive()) {
           session.spawnBoomerang(this);
           this.throwAnim = 0.25;
@@ -87,6 +88,15 @@ export class Player {
       : this.swing > 0 || this.throwAnim > 0 ? 'swing'
       : !b.onGround ? (b.vy > 0 ? 'jump' : 'fall')
       : Math.abs(b.vx) > 0.5 ? 'run' : 'idle';
+  }
+
+  /** true se c'è un blocco rompibile nella colonna subito davanti (piedi → sopra la testa). */
+  blockInFront(grid) {
+    const b = this.body;
+    const col = Math.floor(b.x + this.facing * 0.9);
+    const fy = Math.floor(b.y + 1e-6);
+    for (let y = fy; y <= fy + 2; y++) { const i = TILE_INFO[grid.get(col, y)]; if (i.solid && i.breakable) return true; }
+    return false;
   }
 
   /** Box d'attacco del piccone (davanti al minatore). */

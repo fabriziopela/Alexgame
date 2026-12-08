@@ -111,10 +111,11 @@ function placeCoins(level, seed) {
     for (let y = 1; y < grid.h; y++) {
       const id = grid.get(x, y);
       const info = TILE_INFO[id];
-      if (!info.solid || !info.breakable || info.bonus) continue;
-      if (g >= 0 && y >= g) (id === T.CRATE ? crates : walls).push([x, y]);
-      // faccia esposta di un gradino (blocco con aria a sinistra, sopra il terreno precedente)
-      else if (g >= 0 && y < g && y >= g - 2 && !grid.isSolid(x - 1, y) && colGround[x - 1] >= 0) faces.push([x, y]);
+      if (!info.solid || info.bonus || id === T.PLATFORM || id === T.BEDROCK) continue;
+      if (info.breakable && g >= 0 && y >= g) (id === T.CRATE ? crates : walls).push([x, y]);
+      // faccia esposta di un gradino (aria a sinistra o a destra, sopra il terreno vicino)
+      else if (g >= 0 && y < g && y >= g - 2 && y >= 1
+        && ((!grid.isSolid(x - 1, y) && colGround[x - 1] >= 0) || (!grid.isSolid(x + 1, y) && colGround[x + 1] >= 0))) faces.push([x, y]);
     }
   }
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng.next() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -131,8 +132,31 @@ function placeCoins(level, seed) {
   }
   for (const [x, y] of [...crates, ...walls, ...faces]) {
     if (total >= target) break;
+    // una faccia di roccia indistruttibile diventa pietra rompibile, per poter contenere la moneta
+    if (!TILE_INFO[grid.get(x, y)].breakable) grid.set(x, y, T.STONE);
     loot.set(`${x},${y}`, 1);
     total++;
+  }
+  // livelli con pochi blocchi rompibili: casse del tesoro sul terreno piano
+  if (total < 22) {
+    const spots = [];
+    for (let x = START_COLS + 2; x < grid.w - END_COLS - 2; x++) {
+      const g = colGround[x];
+      if (g < 1 || colGround[x - 1] !== g || colGround[x + 1] !== g) continue;
+      if (grid.get(x, g) !== T.AIR || grid.get(x, g + 1) !== T.AIR || grid.get(x, g + 2) !== T.AIR) continue;
+      if (TILE_INFO[grid.get(x, g - 1)].hazard || level.traps.some((t) => Math.abs(t.x - x) < 4)) continue;
+      if (level.enemies.some((e) => Math.abs(e.x - x) < 2)) continue;
+      spots.push(x);
+    }
+    shuffle(spots);
+    for (const x of spots) {
+      if (total >= 22) break;
+      if (loot.has(`${x - 1},${colGround[x]}`) || loot.has(`${x + 1},${colGround[x]}`)) continue;
+      grid.set(x, colGround[x], T.CRATE);
+      const v = Math.min(2, 22 - total);
+      loot.set(`${x},${colGround[x]}`, v);
+      total += v;
+    }
   }
   return loot;
 }

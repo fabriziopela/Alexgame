@@ -25,7 +25,7 @@ export function createBot() {
       let holding = false;
       pushT = Math.max(0, pushT - 1 / 60);
       for (const e of s.enemies) {
-        if (!e.alive || !e.active) continue;
+        if (!e.harmful()) continue;
         const dx = e.body.x - b.x, dy = Math.abs(e.body.y - b.y);
         if (dy > 2.2 || dx < -0.6) continue;
         const reach = p.boomerang > 0 ? 6 : 1.7;
@@ -36,6 +36,32 @@ export function createBot() {
       }
       waitT = holding ? waitT + 1 / 60 : 0;
       if (waitT > 1.2) { pushT = 0.8; waitT = 0; }
+
+      // trappole davanti: aspetta il momento giusto, salta tronchi e dardi
+      for (const tr of s.traps || []) {
+        const d = tr.x - b.x;
+        if (tr.type === 'guillotine' || tr.type === 'crusher') {
+          if (d > 0.2 && d < 2.4 && b.onGround) {
+            const c = (tr.t + tr.phase) % tr.period;
+            if (!(c < tr.times[0] - 0.6)) inp.right = false;
+          }
+        } else if (tr.type === 'fire') {
+          if (d > 0.2 && d < 1.9 && b.onGround) {
+            const c = (tr.t + tr.phase) % 3.5;
+            if (!(c < 1.8 - 0.5)) inp.right = false;
+          }
+        } else if (tr.type === 'logs') {
+          for (const l of tr.logs) {
+            const dl = l.body.x - b.x;
+            if (dl > 0 && dl < 2.2) { jump(); if (dl < 1.6) hit(); }
+          }
+        }
+      }
+      for (const pr of s.projectiles || []) {
+        const dp = pr.x - b.x;
+        if (pr.kind === 'dart' && dp > 0 && dp < 2) jump();
+        if (pr.kind === 'fireball' && Math.abs(dp) < 1.8) hit();
+      }
 
       // spuntoni retrattili davanti: aspetta che rientrino
       for (const rs of s.level.retractSpikes) {
