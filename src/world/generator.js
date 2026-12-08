@@ -2,7 +2,7 @@
 import { Grid } from './grid.js';
 import { T, TILE_INFO } from './tiles.js';
 import { createRng } from '../core/rng.js';
-import { SEGMENTS, MATERIALS, GRID_H, writeColumn } from './segments.js';
+import { SEGMENTS, MATERIALS, GRID_H, writeColumn, TRAP_SEGMENTS } from './segments.js';
 import { validateLevel } from './validator.js';
 
 const START_COLS = 12;
@@ -12,9 +12,17 @@ const START_GROUND = 6;
 function buildOnce(recipe, seed) {
   const rng = createRng(seed);
   const grid = new Grid(recipe.length, GRID_H);
+  // quota di comparsa: i volanti stanno in aria, sotto il soffitto
+  const spawnY = (type, x, y) => {
+    if (type !== 'bat' && type !== 'ghost') return y;
+    let ceil = y + 1;
+    while (ceil < grid.h && !grid.isSolid(x, ceil)) ceil++;
+    const want = type === 'bat' ? y + 3 : y + 0.5;
+    return Math.max(y + 0.3, Math.min(want, ceil - 1.2));
+  };
   const level = {
     recipe, grid, spawn: { x: 3.5, y: START_GROUND }, exitX: 0,
-    enemies: [], bonusLoot: new Map(), retractSpikes: [],
+    enemies: [], bonusLoot: new Map(), retractSpikes: [], traps: [],
   };
   const ctx = {
     rng, recipe, grid, mat: MATERIALS[recipe.theme], x: 0, groundY: START_GROUND,
@@ -22,8 +30,9 @@ function buildOnce(recipe, seed) {
     retractSpikes: level.retractSpikes,
     addEnemy(x, y) {
       const type = rng.weighted(recipe.enemyMix);
-      level.enemies.push({ type, x, y });
+      level.enemies.push({ type, x, y: spawnY(type, Math.floor(x), y) });
     },
+    addTrap(def) { level.traps.push(def); },
     addBonus(x, y, loot) {
       grid.set(x, y, T.BONUS);
       level.bonusLoot.set(`${x},${y}`, loot || rng.weighted(recipe.powerTable));
@@ -34,10 +43,20 @@ function buildOnce(recipe, seed) {
   for (let i = 0; i < START_COLS; i++) writeColumn(ctx, ctx.x++);
   ctx.addBonus(8, START_GROUND + 2, 'heart');
 
-  const weights = Object.fromEntries(Object.entries(recipe.weights).filter(([k]) => SEGMENTS[k]));
+  const trapWeights = Object.fromEntries(Object.entries(recipe.traps || {}).map(([t, w]) => [TRAP_SEGMENTS[t], w]));
+  const weights = Object.fromEntries(Object.entries({ ...recipe.weights, ...trapWeights }).filter(([k]) => SEGMENTS[k]));
+  // ogni trappola prevista compare almeno una volta, a intervalli regolari
+  const required = Object.keys(recipe.traps || {}).map((t) => TRAP_SEGMENTS[t]);
+  if (recipe.weights.retractSpikes) required.push('retractSpikes');
+  required.push('bonusNiche', 'bonusNiche');
+  // mescola in modo deterministico per non avere sempre lo stesso ordine
+  for (let i = required.length - 1; i > 0; i--) { const j = Math.floor(rng.next() * (i + 1)); [required[i], required[j]] = [required[j], required[i]]; }
+  const span = recipe.length - START_COLS - END_COLS - 16;
+  const forceAt = required.map((_, i) => START_COLS + Math.floor((span * (i + 0.5)) / required.length));
   let last = '';
   while (ctx.x < recipe.length - END_COLS - 16) {
     let name = rng.weighted(weights);
+    if (required.length && ctx.x >= forceAt[0]) { name = required.shift(); forceAt.shift(); }
     if (name === last && name !== 'flat') name = 'flat';
     const before = ctx.x;
     SEGMENTS[name](ctx);
@@ -45,6 +64,7 @@ function buildOnce(recipe, seed) {
     // bonus sparsi sui tratti pianeggianti
     if (name === 'flat' && rng.chance(recipe.bonusRate * 0.5)) ctx.addBonus(ctx.x - 2, ctx.groundY + 2);
   }
+  ensureEnemyTypes(level, rng, spawnY, ctx.colGround);
   // Completa con terreno piano fino alla zona finale.
   while (ctx.x < recipe.length - END_COLS) writeColumn(ctx, ctx.x++);
   const endStart = ctx.x;
@@ -55,6 +75,25 @@ function buildOnce(recipe, seed) {
   level.coinLoot = placeCoins(level, seed);
   grid.dirtyChunks.clear();
   return level;
+}
+
+/** Ogni tipo di nemico previsto dalla ricetta compare almeno una volta. */
+function ensureEnemyTypes(level, rng, spawnY, colGround) {
+  const mix = level.recipe.enemyMix;
+  const want = Object.keys(mix).filter((t) => mix[t] > 0);
+  for (const type of want) {
+    if (level.enemies.some((e) => e.type === type)) continue;
+    // converte un nemico del tipo più frequente
+    const counts = {};
+    for (const e of level.enemies) counts[e.type] = (counts[e.type] || 0) + 1;
+    const donor = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+    if (!donor || donor[1] < 2) continue;
+    const candidates = level.enemies.filter((e) => e.type === donor[0]);
+    const e = candidates[Math.floor(rng.next() * candidates.length)];
+    const groundY = e.type === 'bat' || e.type === 'ghost' ? colGround[Math.floor(e.x)] : e.y;
+    e.type = type;
+    e.y = spawnY(type, Math.floor(e.x), groundY);
+  }
 }
 
 /**

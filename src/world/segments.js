@@ -50,6 +50,18 @@ function maybeEnemy(ctx, x0, x1) {
   ctx.addEnemy(x + 0.5, ctx.groundY);
 }
 
+/** Primo blocco solido sopra il terreno nella colonna x (soffitto), o groundY+5 all'aperto. */
+function ceilingAbove(ctx, x, from) {
+  for (let y = from; y < ctx.grid.h; y++) if (ctx.grid.isSolid(x, y)) return y;
+  return from + 5;
+}
+
+/** Nomi dei segmenti trappola per tipo. */
+export const TRAP_SEGMENTS = {
+  rock: 'rockCeiling', logs: 'logRun', guillotine: 'guillotineGate', crusher: 'crusherGate',
+  pendulum: 'pendulumHall', darts: 'dartWall', fire: 'fireVents',
+};
+
 export const SEGMENTS = {
   flat(ctx) {
     const x0 = ctx.x;
@@ -158,6 +170,55 @@ export const SEGMENTS = {
     // distribuiti dentro il segmento (mai nel segmento successivo)
     const step = count > 1 ? (n - 3) / (count - 1) : 0;
     for (let i = 0; i < count; i++) ctx.addEnemy(Math.floor(x0 + 1.5 + i * step) + 0.5, ctx.groundY);
+  },
+  rockCeiling(ctx) {
+    if (!ctx.recipe.indoor) return SEGMENTS.flat(ctx);
+    const x0 = ctx.x;
+    flatRun(ctx, ctx.rng.int(7, 9));
+    const n = ctx.rng.int(1, 2);
+    for (let i = 0; i < n; i++) {
+      const x = x0 + 3 + i * 2;
+      ctx.addTrap({ type: 'rock', x: x + 0.5, y: ctx.groundY, top: ceilingAbove(ctx, x, ctx.groundY) });
+    }
+  },
+  logRun(ctx) {
+    const n = ctx.rng.int(12, 16);
+    const x0 = ctx.x;
+    flatRun(ctx, n);
+    ctx.addTrap({ type: 'logs', x: x0 + n - 2.5, y: ctx.groundY, phase: ctx.rng.next() * 2 });
+  },
+  guillotineGate(ctx) {
+    const x0 = ctx.x;
+    flatRun(ctx, 7);
+    const x = x0 + 3;
+    const top = ctx.recipe.indoor ? ceilingAbove(ctx, x, ctx.groundY) : ctx.groundY + 5;
+    ctx.addTrap({ type: 'guillotine', x: x + 0.5, y: ctx.groundY, top, phase: ctx.rng.next() * 3 });
+  },
+  crusherGate(ctx) {
+    if (!ctx.recipe.indoor) return SEGMENTS.flat(ctx);
+    const x0 = ctx.x;
+    flatRun(ctx, 8);
+    const x = x0 + 3;
+    ctx.addTrap({ type: 'crusher', x: x + 1, y: ctx.groundY, top: ceilingAbove(ctx, x, ctx.groundY), phase: ctx.rng.next() * 4 });
+  },
+  pendulumHall(ctx) {
+    if (!ctx.recipe.indoor) return SEGMENTS.flat(ctx);
+    const x0 = ctx.x;
+    flatRun(ctx, 9);
+    const x = x0 + 4;
+    ctx.addTrap({ type: 'pendulum', x: x + 0.5, y: ctx.groundY, top: ceilingAbove(ctx, x, ctx.groundY), phase: ctx.rng.next() * 2.6 });
+  },
+  dartWall(ctx) {
+    const x0 = ctx.x;
+    flatRun(ctx, 9);
+    ctx.addTrap({ type: 'darts', x: x0 + 6.5, y: ctx.groundY, phase: ctx.rng.next() * 2 });
+  },
+  fireVents(ctx) {
+    const x0 = ctx.x;
+    flatRun(ctx, 9);
+    const ph = ctx.rng.next() * 3.5;
+    ctx.addTrap({ type: 'fire', x: x0 + 3.5, y: ctx.groundY, phase: ph });
+    ctx.addTrap({ type: 'fire', x: x0 + 6.5, y: ctx.groundY, phase: ph + 1.7 });
   },
   bonusNiche(ctx) {
     const x0 = ctx.x;

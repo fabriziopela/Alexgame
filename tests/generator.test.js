@@ -87,3 +87,57 @@ test('tutorial bonus at column 8 holds a heart', () => {
     assert.equal(lv.bonusLoot.get(key), 'heart');
   });
 });
+
+const ENEMY_LEVELS = {
+  bat: [3, 6, 9, 10], scorpion: [4, 5, 8, 10], ghost: [7, 8, 10], salamander: [9, 10], golem: [8, 10], zombieElite: [7, 9, 10],
+};
+const TRAP_LEVELS = {
+  rock: [3, 6, 9, 10], logs: [2, 7], guillotine: [5, 7, 8], crusher: [6, 9, 10], pendulum: [8, 10], darts: [8, 10], fire: [9, 10],
+};
+
+test('enemy types appear only in their levels, at least once each', () => {
+  for (const [type, ids] of Object.entries(ENEMY_LEVELS)) {
+    levels.forEach((lv) => {
+      const has = lv.enemies.some((e) => e.type === type);
+      assert.equal(has, ids.includes(lv.recipe.id), `${type} in level ${lv.recipe.id}`);
+    });
+  }
+});
+
+test('trap types appear only in their levels, at least once each', () => {
+  for (const [type, ids] of Object.entries(TRAP_LEVELS)) {
+    levels.forEach((lv) => {
+      const has = (lv.traps || []).some((t) => t.type === type);
+      assert.equal(has, ids.includes(lv.recipe.id), `${type} in level ${lv.recipe.id}`);
+    });
+  }
+});
+
+test('indoor-only traps only indoors', () => {
+  levels.forEach((lv) => {
+    for (const t of lv.traps) if (['rock', 'crusher', 'pendulum'].includes(t.type)) assert.equal(lv.recipe.indoor, true, `${t.type} in level ${lv.recipe.id}`);
+  });
+});
+
+test('traps have clearance and a ceiling above when hanging', () => {
+  levels.forEach((lv) => {
+    for (const t of lv.traps) {
+      const cx = Math.floor(t.x);
+      for (const dx of [-2, -1, 0, 1]) assert.equal(lv.colGround[cx + dx], t.y, `level ${lv.recipe.id} ${t.type} at ${t.x}: ground at ${cx + dx}`);
+      if (['rock', 'crusher', 'pendulum'].includes(t.type)) {
+        assert.equal(lv.grid.isSolid(cx, t.top), true, `level ${lv.recipe.id} ${t.type} ceiling`);
+        assert.equal(lv.grid.isSolid(cx, t.top - 1), false);
+      }
+    }
+  });
+});
+
+test('flying enemies spawn in open air', () => {
+  levels.forEach((lv) => {
+    for (const e of lv.enemies.filter((e) => e.type === 'bat' || e.type === 'ghost')) {
+      const x = Math.floor(e.x);
+      assert.equal(lv.grid.isSolid(x, Math.floor(e.y)), false);
+      assert.equal(lv.grid.isSolid(x, Math.floor(e.y + 0.6)), false, `level ${lv.recipe.id} ${e.type} at ${e.x},${e.y}`);
+    }
+  });
+});

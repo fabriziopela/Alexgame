@@ -30,7 +30,7 @@ test('throwing the boomerang before every floating section keeps the level finis
 test('no enemy spawns inside terrain', () => {
   for (const r of LEVELS) {
     const lv = generateLevel(r);
-    for (const e of lv.enemies) {
+    for (const e of lv.enemies.filter((en) => en.type !== 'bat' && en.type !== 'ghost')) {
       const x = Math.floor(e.x);
       assert.equal(lv.grid.isSolid(x, e.y), false, `level ${r.id} enemy at ${e.x},${e.y} inside terrain`);
       assert.equal(lv.grid.isSolid(x, e.y + 1), false, `level ${r.id} enemy at ${e.x},${e.y} head in terrain`);
