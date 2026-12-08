@@ -31,7 +31,7 @@ export const LEVELS = [
   },
   {
     ...base, id: 4, hint: 'Arrivano le mummie! Quando gli occhi si illuminano stanno per caricare.', name: 'Il Deserto', theme: 'desert', indoor: false, seed: 4404,
-    length: 445, maxGap: 3, enemyRate: 0.36, enemyMix: { zombie: 0.25, mummy: 0.55, scorpion: 0.2 }, enemySpeed: 1.95,
+    length: 463, maxGap: 3, enemyRate: 0.36, enemyMix: { zombie: 0.25, mummy: 0.55, scorpion: 0.2 }, enemySpeed: 1.95,
     bonusRate: 0.3,
     weights: { flat: 3, stepUp: 2, stepDown: 2, gap: 3, floating: 1, digWall: 2, enemyGroup: 2, bonusNiche: 2 },
   },
@@ -44,14 +44,14 @@ export const LEVELS = [
   },
   {
     ...base, id: 6, hint: 'Gli zombie della miniera profonda resistono a due colpi.', name: 'Miniera Profonda', theme: 'deepmine', indoor: true, seed: 6606,
-    length: 471, maxGap: 3, enemyRate: 0.5, enemyMix: { zombie: 0.55, mummy: 0.2, bat: 0.25 }, enemySpeed: 2.15,
+    length: 441, maxGap: 3, enemyRate: 0.5, enemyMix: { zombie: 0.55, mummy: 0.2, bat: 0.25 }, enemySpeed: 2.15,
     zombieHp: 2, bonusRate: 0.3, powerTable: { heart: 4, boomerang: 2, star: 1 },
     traps: { rock: 1, crusher: 1 },
     weights: { flat: 2, stepUp: 2, stepDown: 2, gap: 2, lavaGap: 3, spikeRow: 2, digWall: 3, lowTunnel: 2, enemyGroup: 4, bonusNiche: 2 },
   },
   {
     ...base, id: 7, hint: 'Spuntoni a scomparsa: aspetta che rientrino e passa al momento giusto.', name: 'La Foresta di Notte', theme: 'night', indoor: false, seed: 7707,
-    length: 374, maxGap: 4, enemyRate: 0.53, enemyMix: { zombie: 0.4, zombieElite: 0.2, mummy: 0.2, ghost: 0.2 }, enemySpeed: 2.25,
+    length: 401, maxGap: 4, enemyRate: 0.53, enemyMix: { zombie: 0.4, zombieElite: 0.2, mummy: 0.2, ghost: 0.2 }, enemySpeed: 2.25,
     zombieHp: 2, bonusRate: 0.3, powerTable: { heart: 4, boomerang: 2, star: 2 },
     traps: { logs: 1, guillotine: 1 },
     weights: { flat: 2, stepUp: 2, stepDown: 2, gap: 3, floating: 2, spikeRow: 2, retractSpikes: 3, digWall: 2, enemyGroup: 3, bonusNiche: 2 },
@@ -65,14 +65,14 @@ export const LEVELS = [
   },
   {
     ...base, id: 9, hint: 'La miniera è piena di lava: ogni salto conta.', name: 'Miniera di Lava', theme: 'lavamine', indoor: true, seed: 9909,
-    length: 398, maxGap: 4, enemyRate: 0.6, enemyMix: { zombie: 0.25, zombieElite: 0.15, mummy: 0.2, bat: 0.2, salamander: 0.2 }, enemySpeed: 2.45,
+    length: 372, maxGap: 4, enemyRate: 0.6, enemyMix: { zombie: 0.25, zombieElite: 0.15, mummy: 0.2, bat: 0.2, salamander: 0.2 }, enemySpeed: 2.45,
     zombieHp: 2, mummyHp: 3, bonusRate: 0.32, powerTable: { heart: 5, boomerang: 3, star: 2 },
     traps: { fire: 2, crusher: 1, rock: 1 },
     weights: { flat: 2, stepUp: 2, stepDown: 2, gap: 1, lavaGap: 5, floating: 3, spikeRow: 2, retractSpikes: 2, digWall: 2, lowTunnel: 2, enemyGroup: 5, bonusNiche: 2 },
   },
   {
     ...base, id: 10, hint: "L'ultima sfida. Buona fortuna, Alex!", name: "L'Abisso", theme: 'abyss', indoor: true, seed: 10010,
-    length: 363, maxGap: 4, enemyRate: 0.66, enemyMix: { zombie: 0.1, zombieElite: 0.15, mummy: 0.2, bat: 0.15, scorpion: 0.1, ghost: 0.1, salamander: 0.12, golem: 0.08 }, enemySpeed: 2.55,
+    length: 399, maxGap: 4, enemyRate: 0.66, enemyMix: { zombie: 0.1, zombieElite: 0.15, mummy: 0.2, bat: 0.15, scorpion: 0.1, ghost: 0.1, salamander: 0.12, golem: 0.08 }, enemySpeed: 2.55,
     zombieHp: 2, mummyHp: 3, bonusRate: 0.32, powerTable: { heart: 5, boomerang: 3, star: 2 },
     traps: { rock: 1, crusher: 1, pendulum: 1, darts: 1, fire: 1 },
     weights: { flat: 1, stepUp: 2, stepDown: 2, gap: 2, lavaGap: 4, floating: 3, spikeRow: 3, retractSpikes: 3, digWall: 3, lowTunnel: 2, enemyGroup: 6, bonusNiche: 2 },

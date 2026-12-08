@@ -12,7 +12,7 @@ export const A = {
   GRASS_TOP: 0, GRASS_SIDE: 1, DIRT: 2, SAND: 3, SANDSTONE_SIDE: 4, SANDSTONE_TOP: 5, STONE: 6, DARKSTONE: 7,
   WOOD_SIDE: 8, WOOD_TOP: 9, LEAVES: 10, CRATE: 11, BONUS: 12, BEDROCK: 13, BRICK: 14, LAVA: 15,
   CRACK1: 16, CRACK2: 17, MINE_WALL: 18, TOMB_WALL: 19, CACTUS: 20, PLANK: 21, ORE_WALL: 22, STONE_TOP: 23,
-  PLATFORM: 24,
+  PLATFORM: 24, GOLD: 25,
 };
 
 /** [lato, sopra] per ogni tipo di blocco. */
@@ -30,6 +30,7 @@ export const TILE_FACES = {
   [T.BEDROCK]: [A.BEDROCK, A.BEDROCK],
   [T.BRICK]: [A.BRICK, A.BRICK],
   [T.PLATFORM]: [A.PLATFORM, A.PLATFORM],
+  [T.GOLD]: [A.GOLD, A.GOLD],
 };
 
 const hex = (c) => {
@@ -135,6 +136,13 @@ const DRAW = {
     for (let y = 0; y < 16; y++) { p.px(2, y, '#7d8590'); p.px(3, y, '#5b626b'); p.px(12, y, '#7d8590'); p.px(13, y, '#5b626b'); }
     for (const y of [1, 5, 9, 13]) { p.px(2, y, '#d8dee6'); p.px(12, y, '#d8dee6'); }
     p.border('#9a6a36', 0.6);
+  },
+  [A.GOLD]: (p) => {
+    // roccia con venature e pepite d'oro
+    p.fill('#7c7266'); p.speckle('#7c7266', 60, 0.75, 1.15);
+    for (let i = 0; i < 3; i++) { let x = p.rng.int(1, 13), y = p.rng.int(1, 6); for (let k = 0; k < 7; k++) { p.px(x, y, '#e0a91c'); x += p.rng.int(0, 1); y += 1; } }
+    for (let i = 0; i < 6; i++) { const x = p.rng.int(2, 12), y = p.rng.int(2, 12); p.px(x, y, '#ffd84a'); p.px(x + 1, y, '#ffd84a'); p.px(x, y + 1, '#fff2a0'); }
+    p.border('#7c7266', 0.7);
   },
   [A.ORE_WALL]: (p) => {
     p.fill('#4c4039'); p.speckle('#4c4039', 90, 0.65, 1.3);

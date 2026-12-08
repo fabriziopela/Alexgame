@@ -203,6 +203,7 @@ function pixelShape(kit, rows, color, edge, size = 0.09) {
 }
 
 export function makePickup(kind) {
+  if (kind === 'coin') return makeCoin();
   const kit = new Kit();
   const g = new THREE.Group();
   let inner;
@@ -220,4 +221,228 @@ export function makePickup(kind) {
       g.visible = !pk.blinking || Math.floor(t * 10) % 2 === 0;
     },
   };
+}
+
+// ---------- Nuovi mostri ----------
+
+/** Pipistrello delle caverne: corpo piccolo, ali che battono, occhi rossi. */
+export function makeBat() {
+  const kit = new Kit();
+  const g = new THREE.Group();
+  const body = new THREE.Group(); g.add(body);
+  kit.box(body, 0.34, 0.3, 0.3, 0, 0.25, 0, '#7a5a8a', '#1a0a20');
+  kit.box(body, 0.28, 0.24, 0.26, 0, 0.5, 0.02, '#8e6aa0', '#1a0a20');
+  kit.box(body, 0.08, 0.12, 0.06, -0.1, 0.66, 0, '#8e6aa0');
+  kit.box(body, 0.08, 0.12, 0.06, 0.1, 0.66, 0, '#8e6aa0');
+  kit.box(body, 0.06, 0.05, 0.02, -0.06, 0.52, 0.15, '#ff3030', '#ff2020');
+  kit.box(body, 0.06, 0.05, 0.02, 0.06, 0.52, 0.15, '#ff3030', '#ff2020');
+  const wingL = new THREE.Group(); wingL.position.set(-0.17, 0.32, 0); body.add(wingL);
+  const wingR = new THREE.Group(); wingR.position.set(0.17, 0.32, 0); body.add(wingR);
+  kit.box(wingL, 0.55, 0.05, 0.34, -0.27, 0, 0, '#5a3f66', '#120818');
+  kit.box(wingR, 0.55, 0.05, 0.34, 0.27, 0, 0, '#5a3f66', '#120818');
+  let t = Math.random() * 5;
+  return {
+    group: g, kit,
+    animate(e, dt) {
+      t += dt;
+      const flap = Math.sin(t * (e.state === 'dive' ? 30 : 18)) * 0.7;
+      wingL.rotation.z = flap; wingR.rotation.z = -flap;
+      body.rotation.y = e.dir > 0 ? 0.6 : -0.6;
+      body.rotation.x = e.state === 'dive' ? 0.6 : 0;
+      kit.flash(WHITE, e.flash > 0 ? 0.8 : 0);
+    },
+  };
+}
+
+/** Scorpione: basso, chele e coda che si alza prima dello scatto. */
+export function makeScorpion() {
+  const kit = new Kit();
+  const g = new THREE.Group();
+  const body = new THREE.Group(); g.add(body);
+  const shell = '#b5652a', dark = '#7a3f17';
+  kit.box(body, 0.7, 0.22, 0.42, 0, 0.2, 0, shell);
+  kit.box(body, 0.3, 0.18, 0.36, 0.42, 0.2, 0, dark);
+  for (const z of [-0.14, 0.14]) {
+    kit.box(body, 0.22, 0.12, 0.12, 0.62, 0.22, z * 1.6, dark);
+    kit.box(body, 0.14, 0.14, 0.16, 0.76, 0.22, z * 1.6, shell);
+  }
+  for (let i = 0; i < 3; i++) for (const z of [-0.26, 0.26]) kit.box(body, 0.06, 0.16, 0.06, -0.2 + i * 0.2, 0.08, z, dark);
+  kit.box(body, 0.05, 0.05, 0.02, 0.56, 0.3, 0.1, '#111111');
+  kit.box(body, 0.05, 0.05, 0.02, 0.56, 0.3, -0.1, '#111111');
+  const tail = new THREE.Group(); tail.position.set(-0.32, 0.28, 0); body.add(tail);
+  kit.box(tail, 0.14, 0.14, 0.14, -0.08, 0.06, 0, shell);
+  kit.box(tail, 0.12, 0.14, 0.12, -0.14, 0.2, 0, shell);
+  kit.box(tail, 0.12, 0.14, 0.12, -0.1, 0.34, 0, shell);
+  const sting = kit.box(tail, 0.1, 0.16, 0.1, 0.0, 0.44, 0, '#2a2a2a', '#300000');
+  let t = Math.random() * 5;
+  return {
+    group: g, kit,
+    animate(e, dt) {
+      t += dt;
+      body.rotation.y = e.dir > 0 ? 0 : Math.PI;
+      const raise = e.state === 'windup' ? 0.9 : e.state === 'dash' ? 0.6 : 0.2 + Math.sin(t * 3) * 0.08;
+      tail.rotation.z = -raise;
+      sting.material.emissive.setRGB(e.state === 'windup' ? 0.8 : 0.2, 0, 0);
+      sting.material.userData.baseEmissive.copy(sting.material.emissive);
+      body.position.y = Math.abs(Math.sin(t * (e.state === 'dash' ? 30 : 10))) * 0.02;
+      kit.flash(WHITE, e.flash > 0 ? 0.8 : 0);
+    },
+  };
+}
+
+/** Fantasma del minatore: semitrasparente, con elmetto spento e lanterna. */
+export function makeGhost() {
+  const kit = new Kit();
+  const g = new THREE.Group();
+  const body = new THREE.Group(); g.add(body);
+  const col = '#bfe6ff';
+  kit.box(body, 0.6, 0.7, 0.4, 0, 0.6, 0, col, '#4a7fa0');
+  kit.box(body, 0.46, 0.42, 0.4, 0, 1.15, 0, col, '#4a7fa0');
+  kit.box(body, 0.52, 0.12, 0.46, 0, 1.38, 0, '#8aa0b0', '#203040');
+  for (let i = 0; i < 4; i++) kit.box(body, 0.14, 0.22, 0.36, -0.22 + i * 0.15, 0.2 - (i % 2) * 0.08, 0, col, '#4a7fa0');
+  kit.box(body, 0.1, 0.12, 0.02, -0.1, 1.17, 0.21, '#0a1a2a');
+  kit.box(body, 0.1, 0.12, 0.02, 0.1, 1.17, 0.21, '#0a1a2a');
+  kit.box(body, 0.14, 0.1, 0.02, 0, 1.03, 0.21, '#0a1a2a');
+  const lamp = kit.box(body, 0.14, 0.18, 0.14, 0.36, 0.7, 0.1, '#9ff6ff', '#60e0ff');
+  for (const m of kit.list) { m.transparent = true; m.depthWrite = false; }
+  let t = Math.random() * 5, op = 0.85;
+  return {
+    group: g, kit,
+    animate(e, dt) {
+      t += dt;
+      body.position.y = Math.sin(t * 2.2) * 0.1;
+      body.rotation.y = e.dir > 0 ? 0.5 : -0.5;
+      const target = e.visible ? 0.85 : 0.16;
+      op += (target - op) * Math.min(1, dt * 8);
+      for (const m of kit.list) m.opacity = op;
+      lamp.scale.setScalar(0.14 * (1 + Math.sin(t * 6) * 0.1) / 0.14);
+      kit.flash(WHITE, e.flash > 0 ? 0.8 : 0);
+    },
+  };
+}
+
+/** Salamandra di fuoco: corpo lungo, macchie luminose, bocca che si illumina. */
+export function makeSalamander() {
+  const kit = new Kit();
+  const g = new THREE.Group();
+  const body = new THREE.Group(); g.add(body);
+  const skin = '#c2341f', spot = '#ffb020';
+  kit.box(body, 0.8, 0.26, 0.36, 0, 0.26, 0, skin);
+  kit.box(body, 0.34, 0.26, 0.32, 0.5, 0.32, 0, skin);
+  const mouth = kit.box(body, 0.16, 0.08, 0.26, 0.68, 0.26, 0, '#3a0a00', '#200000');
+  kit.box(body, 0.06, 0.06, 0.02, 0.6, 0.4, 0.16, '#ffee80', '#ffaa00');
+  kit.box(body, 0.06, 0.06, 0.02, 0.6, 0.4, -0.16, '#ffee80', '#ffaa00');
+  for (let i = 0; i < 3; i++) kit.box(body, 0.12, 0.04, 0.14, -0.25 + i * 0.22, 0.4, 0, spot, '#ff7000');
+  const tail = new THREE.Group(); tail.position.set(-0.4, 0.26, 0); body.add(tail);
+  kit.box(tail, 0.4, 0.16, 0.2, -0.2, 0, 0, skin);
+  kit.box(tail, 0.25, 0.1, 0.12, -0.5, 0, 0, spot, '#ff5000');
+  const legs = [];
+  for (const [x, z] of [[0.25, 0.2], [0.25, -0.2], [-0.25, 0.2], [-0.25, -0.2]]) {
+    const l = new THREE.Group(); l.position.set(x, 0.18, z); body.add(l);
+    kit.box(l, 0.1, 0.18, 0.1, 0, -0.08, 0, '#8a2010');
+    legs.push(l);
+  }
+  let t = Math.random() * 5;
+  return {
+    group: g, kit,
+    animate(e, dt) {
+      t += dt;
+      body.rotation.y = e.dir > 0 ? 0 : Math.PI;
+      const moving = Math.abs(e.body.vx) > 0.1;
+      legs.forEach((l, i) => { l.rotation.z = moving ? Math.sin(t * 10 + i * 1.6) * 0.5 : 0; });
+      tail.rotation.y = Math.sin(t * 4) * 0.4;
+      const glow = e.state === 'windup' ? 1 : 0.15;
+      mouth.material.emissive.setRGB(glow, glow * 0.45, 0);
+      mouth.material.userData.baseEmissive.copy(mouth.material.emissive);
+      kit.flash(WHITE, e.flash > 0 ? 0.8 : 0);
+    },
+  };
+}
+
+/** Golem di pietra: grande, a blocchi, con cristalli luminosi. */
+export function makeGolem() {
+  const kit = new Kit();
+  const c = { hip: 0.9, shoulder: 1.75, pants: '#6b6f78', boots: '#4a4d55', shirt: '#7d828c', sleeve: '#7d828c', hand: '#5e626b', skin: '#8a8f99' };
+  const r = humanoid(kit, c);
+  r.body.scale.set(1.5, 1, 1.4);
+  r.head.scale.set(0.9, 0.8, 0.9);
+  kit.box(r.body, 0.16, 0.16, 0.04, -0.12, 1.4, 0.16, '#6ff6ff', '#20a0c0');
+  kit.box(r.body, 0.12, 0.12, 0.04, 0.14, 1.2, 0.16, '#6ff6ff', '#20a0c0');
+  const eyeL = kit.box(r.head, 0.1, 0.06, 0.02, -0.1, 0.24, 0.215, '#ffb030', '#aa5500');
+  kit.box(r.head, 0.1, 0.06, 0.02, 0.1, 0.24, 0.215, '#ffb030', '#aa5500');
+  kit.box(r.body, 0.6, 0.14, 0.34, 0, 1.78, 0, '#5e626b');
+  const eyeMat = eyeL.material;
+  let t = Math.random() * 5;
+  return {
+    group: r.root, kit,
+    animate(e, dt) {
+      t += dt;
+      setFacing(r.root, e.dir, dt, 5);
+      const moving = Math.abs(e.body.vx) > 0.2;
+      const rate = e.state === 'charge' ? 12 : 4;
+      const legA = moving ? Math.sin(t * rate) * 0.4 : 0;
+      r.legL.rotation.x = legA; r.legR.rotation.x = -legA;
+      r.armL.rotation.x = e.state === 'windup' ? -2.4 : -legA * 0.6;
+      r.armR.rotation.x = e.state === 'windup' ? -2.4 : legA * 0.6;
+      r.body.rotation.x = e.state === 'charge' ? 0.35 : 0.05;
+      const glow = e.state === 'windup' || e.state === 'charge' ? 1 : 0.35;
+      eyeMat.emissive.setRGB(glow, glow * 0.5, 0);
+      eyeMat.userData.baseEmissive.copy(eyeMat.emissive);
+      kit.flash(WHITE, e.flash > 0 ? 0.6 : 0);
+    },
+  };
+}
+
+/** Zombie élite: zombie con elmetto da minatore ammaccato e spallacci. */
+export function makeEliteZombie() {
+  const v = undead('zombie');
+  const kit = v.kit;
+  const head = v.group.children[0].children.find((c) => c.position.y > 1);
+  if (head) {
+    kit.box(head, 0.52, 0.14, 0.5, 0, 0.5, 0, '#7a7f88');
+    kit.box(head, 0.56, 0.04, 0.58, 0, 0.42, 0.02, '#5e626b');
+  }
+  return v;
+}
+
+// ---------- Oggetti ----------
+
+/** Moneta d'oro a pixel, che ruota. */
+export function makeCoin() {
+  const kit = new Kit();
+  const g = new THREE.Group();
+  const inner = new THREE.Group(); g.add(inner);
+  const rows = ['.XXX.', 'XXOXX', 'XOXOX', 'XXOXX', '.XXX.'];
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === '.') return;
+    kit.box(inner, 0.08, 0.08, 0.06, (x - 2) * 0.08, (2 - y) * 0.08, 0, ch === 'O' ? '#fff2a0' : '#f4c430', ch === 'O' ? '#806000' : '#5a4000');
+  }));
+  let t = Math.random() * 6;
+  return {
+    group: g, kit,
+    animate(pk, dt) {
+      t += dt;
+      inner.position.y = 0.22;
+      inner.rotation.y = t * 6;
+      g.visible = !pk.blinking || Math.floor(t * 10) % 2 === 0;
+    },
+  };
+}
+
+export function makeFireball() {
+  const kit = new Kit();
+  const g = new THREE.Group();
+  kit.box(g, 0.32, 0.32, 0.32, 0, 0, 0, '#ffcc33', '#ff9900');
+  kit.box(g, 0.44, 0.2, 0.2, 0, 0, 0, '#ff6a1a', '#ff3300');
+  kit.box(g, 0.2, 0.44, 0.2, 0, 0, 0, '#ff6a1a', '#ff3300');
+  return { group: g, kit, animate(p, dt) { g.rotation.z += dt * 10; g.rotation.x += dt * 7; } };
+}
+
+export function makeDart() {
+  const kit = new Kit();
+  const g = new THREE.Group();
+  kit.box(g, 0.45, 0.05, 0.05, 0, 0, 0, '#6b4a2a');
+  kit.box(g, 0.1, 0.09, 0.09, -0.26, 0, 0, '#cfd6de');
+  kit.box(g, 0.08, 0.14, 0.02, 0.22, 0, 0, '#d84a3a');
+  return { group: g, kit, animate() {} };
 }

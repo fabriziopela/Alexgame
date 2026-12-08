@@ -3,7 +3,10 @@ import * as THREE from 'three';
 import { THEMES } from './themes.js';
 import { buildAtlas, tileTexture, gradientTexture, silhouetteTexture, A } from './textures.js';
 import { BlockLayer, makeAtlasMaterial, cubesMesh } from './blocks.js';
-import { makeMiner, makeZombie, makeMummy, makeThrownPickaxe, makePickup } from './models.js';
+import { makeMiner, makeZombie, makeMummy, makeThrownPickaxe, makePickup, makeBat, makeScorpion, makeGhost, makeSalamander, makeGolem, makeEliteZombie, makeFireball, makeDart } from './models.js';
+import { createTrapView } from './traps.js';
+
+const ENEMY_MODELS = { zombie: makeZombie, mummy: makeMummy, zombieElite: makeEliteZombie, bat: makeBat, scorpion: makeScorpion, ghost: makeGhost, salamander: makeSalamander, golem: makeGolem };
 import { Particles } from './particles.js';
 import { createRng } from '../core/rng.js';
 import { T } from '../world/tiles.js';
@@ -27,7 +30,7 @@ const TILE_COLORS = {
   [T.GRASS]: ['#5fb043', '#8a5a35'], [T.DIRT]: ['#8a5a35', '#6e4528'], [T.SAND]: ['#e8cf8c', '#cfb26e'],
   [T.SANDSTONE]: ['#d6b06a', '#b38a4c'], [T.STONE]: ['#868c96', '#5d626b'], [T.WOOD]: ['#b07a3e', '#7d5229'],
   [T.LEAVES]: ['#3f8f3a', '#24521f'], [T.CRATE]: ['#c48a45', '#6e4520'], [T.BONUS]: ['#ffd34d', '#ff9f1c', '#fff6c9'],
-  [T.BRICK]: ['#c99a5b', '#8a6234'],
+  [T.BRICK]: ['#c99a5b', '#8a6234'], [T.GOLD]: ['#ffd84a', '#e0a91c', '#7c7266'],
 };
 
 function glowTexture() {
@@ -121,16 +124,21 @@ export class Renderer {
     this.levelGroup.add(this.miner.group);
     this.minerShadow = this.makeShadow(0.9);
     this.enemyViews = session.enemies.map((e) => {
-      const v = e.type === 'mummy' ? makeMummy() : makeZombie();
+      const v = (ENEMY_MODELS[e.type] || makeZombie)();
       v.group.visible = false;
       this.levelGroup.add(v.group);
-      v.shadow = this.makeShadow(0.9);
+      v.shadow = this.makeShadow(e.def?.flying ? 0.6 : Math.max(0.9, e.body.w * 1.2));
       return v;
     });
+    this.trapViews = session.traps.map((t) => {
+      const v = createTrapView(t);
+      this.levelGroup.add(v.group);
+      return v;
+    });
+    this.projectileViews = new Map();
     this.pickupViews = new Map();
-    this.thrown = makeThrownPickaxe();
-    this.thrown.group.visible = false;
-    this.levelGroup.add(this.thrown.group);
+    this.thrown = [makeThrownPickaxe(), makeThrownPickaxe()];
+    for (const v of this.thrown) { v.group.visible = false; this.levelGroup.add(v.group); }
     this.bonusGlows = [];
     this.refreshBonusGlows();
     this.camX = session.player.body.x + 3;
@@ -351,6 +359,13 @@ export class Renderer {
         case 'pickup': P.burst(e.x, e.y + 1, e.kind === 'heart' ? ['#ff3b4f', '#ffffff'] : e.kind === 'star' ? ['#ffd84a', '#ffffff'] : ['#7ff0ff', '#ffffff'], 20, { speed: 4, up: 4, size: 0.09, gravity: 6 }); break;
         case 'respawn': P.burst(e.x, e.y + 0.8, ['#ffffff', '#bfefff'], 16, { speed: 3, up: 3, size: 0.1, gravity: 4 }); break;
         case 'jump': P.burst(e.x, e.y + 0.05, ['#d9d2c0', '#b8b0a0'], 4, { speed: 1.5, up: 0.5, size: 0.08, life: 0.3, gravity: 2 }); break;
+        case 'coin': P.burst(e.x, e.y + 0.3, ['#ffd84a', '#fff2a0'], 6, { speed: 2, up: 2, size: 0.07, life: 0.35, gravity: 4 }); break;
+        case 'coinBlock': P.burst(e.x + 0.5, e.y + 0.6, ['#ffd84a', '#fff2a0', '#e0a91c'], 10 + e.coins * 3, { speed: 4, up: 5, size: 0.08, gravity: 8 }); break;
+        case 'rockShatter': P.burst(e.x, e.y + 0.4, ['#6d6258', '#4a423b', '#8a7f74'], 18, { speed: 5, up: 4 }); this.shake = Math.max(this.shake, 0.15); break;
+        case 'logBreak': P.burst(e.x, e.y + 0.5, ['#6b4423', '#c8955a'], 14, { speed: 4, up: 4 }); break;
+        case 'projectileHit': P.burst(e.x, e.y, e.kind === 'fireball' ? ['#ffcc33', '#ff6a1a', '#ffffff'] : ['#cfd6de', '#6b4a2a'], 10, { speed: 3, up: 2, size: 0.08, life: 0.4 }); break;
+        case 'crusher': this.shake = Math.max(this.shake, 0.12); break;
+        case 'fire': P.burst(e.x, e.y + 0.4, ['#ffcc33', '#ff6a1a'], 8, { speed: 1.5, up: 7, size: 0.1, life: 0.5, gravity: -2 }); break;
         case 'win': P.burst(this.session.player.body.x, this.session.player.body.y + 2, ['#ffd84a', '#7ff0ff', '#ff6fb1', '#ffffff'], 60, { speed: 7, up: 8, size: 0.12, gravity: 9, life: 1.4 }); break;
         default: break;
       }
@@ -423,12 +438,38 @@ export class Renderer {
     }
     for (const [pk, v] of this.pickupViews) if (!seen.has(pk)) { this.levelGroup.remove(v.group); disposeTree(v.group); this.pickupViews.delete(pk); }
     // piccone lanciato
-    const bm = s.boomerangs[0];
-    if (bm) {
-      this.thrown.group.visible = true;
-      this.thrown.group.position.set(bm.x, bm.y, 0.3);
-      this.thrown.group.rotation.z = -bm.spin * bm.dir;
-    } else this.thrown.group.visible = false;
+    this.thrown.forEach((v, i) => {
+      const bm = s.boomerangs[i];
+      v.group.visible = !!bm;
+      if (bm) { v.group.position.set(bm.x, bm.y, 0.3); v.group.rotation.z = -bm.spin * bm.dir; }
+    });
+    // trappole
+    s.traps.forEach((t, i) => {
+      const v = this.trapViews[i];
+      const near = Math.abs(t.x - this.camX) < 26 || (t.logs && t.logs.length);
+      v.group.visible = !!near;
+      if (near) v.update(t, dt, this.time);
+    });
+    // proiettili
+    const seenP = new Set();
+    for (const pr of s.projectiles) {
+      seenP.add(pr);
+      let v = this.projectileViews.get(pr);
+      if (!v) {
+        v = pr.kind === 'fireball' ? makeFireball() : makeDart();
+        if (pr.kind === 'fireball') {
+          const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: '#ff7a2a', transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
+          glow.scale.set(1.4, 1.4, 1);
+          v.group.add(glow);
+        }
+        this.levelGroup.add(v.group);
+        this.projectileViews.set(pr, v);
+      }
+      v.group.position.set(pr.x, pr.y, 0.2);
+      if (pr.kind === 'dart') v.group.rotation.y = pr.vx > 0 ? Math.PI : 0;
+      v.animate(pr, dt);
+    }
+    for (const [pr, v] of this.projectileViews) if (!seenP.has(pr)) { this.levelGroup.remove(v.group); disposeTree(v.group); this.projectileViews.delete(pr); }
     // uscita
     this.exit.portal.material.opacity = 0.55 + Math.sin(this.time * 3) * 0.2;
     this.exit.flag.rotation.y = Math.sin(this.time * 4) * 0.3;

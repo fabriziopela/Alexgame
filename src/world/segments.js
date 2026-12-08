@@ -7,6 +7,7 @@ export const MIN_GROUND = 4;
 export const MAX_GROUND = 13;
 export const CEIL_H = 7;      // altezza libera standard al chiuso
 export const TUNNEL_H = 3;    // gallerie basse
+export const LOW_CEIL = 5;    // soffitto delle zone con massi e presse
 
 export const MATERIALS = {
   forest:   { top: T.GRASS, fill: T.DIRT, deep: T.STONE, platform: T.WOOD, wall: [T.DIRT, T.WOOD, T.CRATE], hardWall: T.STONE, ceil: T.DARKSTONE },
@@ -174,7 +175,10 @@ export const SEGMENTS = {
   rockCeiling(ctx) {
     if (!ctx.recipe.indoor) return SEGMENTS.flat(ctx);
     const x0 = ctx.x;
-    flatRun(ctx, ctx.rng.int(7, 9));
+    // soffitto più basso: i massi restano nell'inquadratura prima di cadere
+    flatRun(ctx, 1);
+    flatRun(ctx, ctx.rng.int(6, 8), { ceil: LOW_CEIL });
+    flatRun(ctx, 1);
     const n = ctx.rng.int(1, 2);
     for (let i = 0; i < n; i++) {
       const x = x0 + 3 + i * 2;
@@ -197,7 +201,9 @@ export const SEGMENTS = {
   crusherGate(ctx) {
     if (!ctx.recipe.indoor) return SEGMENTS.flat(ctx);
     const x0 = ctx.x;
-    flatRun(ctx, 8);
+    flatRun(ctx, 1);
+    flatRun(ctx, 6, { ceil: LOW_CEIL });
+    flatRun(ctx, 1);
     const x = x0 + 3;
     ctx.addTrap({ type: 'crusher', x: x + 1, y: ctx.groundY, top: ceilingAbove(ctx, x, ctx.groundY), phase: ctx.rng.next() * 4 });
   },

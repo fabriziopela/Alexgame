@@ -48,7 +48,7 @@ function buildOnce(recipe, seed) {
   // ogni trappola prevista compare almeno una volta, a intervalli regolari
   const required = Object.keys(recipe.traps || {}).map((t) => TRAP_SEGMENTS[t]);
   if (recipe.weights.retractSpikes) required.push('retractSpikes');
-  required.push('bonusNiche', 'bonusNiche');
+  required.push('bonusNiche', 'bonusNiche', 'bonusNiche');
   // mescola in modo deterministico per non avere sempre lo stesso ordine
   for (let i = required.length - 1; i > 0; i--) { const j = Math.floor(rng.next() * (i + 1)); [required[i], required[j]] = [required[j], required[i]]; }
   const span = recipe.length - START_COLS - END_COLS - 16;
@@ -56,8 +56,9 @@ function buildOnce(recipe, seed) {
   let last = '';
   while (ctx.x < recipe.length - END_COLS - 16) {
     let name = rng.weighted(weights);
-    if (required.length && ctx.x >= forceAt[0]) { name = required.shift(); forceAt.shift(); }
     if (name === last && name !== 'flat') name = 'flat';
+    // i segmenti obbligatori hanno la precedenza (e non vengono mai scartati)
+    if (required.length && ctx.x >= forceAt[0]) { name = required.shift(); forceAt.shift(); }
     const before = ctx.x;
     SEGMENTS[name](ctx);
     if (name === 'flat' || ctx.x - before > 0) last = name;

@@ -31,6 +31,7 @@ const FILES = [
   './src/render/scene.js',
   './src/render/textures.js',
   './src/render/themes.js',
+  './src/render/traps.js',
   './src/ui/hud.js',
   './src/ui/screens.js',
   './src/ui/touch-controls.js',
