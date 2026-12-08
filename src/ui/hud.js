@@ -14,6 +14,8 @@ export class Hud {
     this.hearts = document.getElementById('hearts');
     this.timer = document.getElementById('timer');
     this.score = document.getElementById('score');
+    this.coins = document.querySelector('#hud-coins b');
+    this.coinPill = document.getElementById('hud-coins');
     this.power = document.getElementById('power');
     this.powerIcon = document.getElementById('power-icon');
     this.powerFill = document.getElementById('power-fill');
@@ -49,6 +51,11 @@ export class Hud {
     if (Math.abs(s.score - this.shownScore) < 1) this.shownScore = s.score;
     const sc = String(Math.round(this.shownScore));
     if (this.last.score !== sc) { this.score.textContent = sc; this.last.score = sc; }
+    if (this.last.coins !== s.coins) {
+      this.coins.textContent = s.coins;
+      if (this.last.coins !== undefined && s.coins > this.last.coins) { this.coinPill.classList.remove('bump'); void this.coinPill.offsetWidth; this.coinPill.classList.add('bump'); }
+      this.last.coins = s.coins;
+    }
     let kind = null, frac = 0;
     if (p.star > 0) { kind = 'star'; frac = p.star / (s.fx?.starTime || RULES.STAR_TIME); }
     else if (p.boomerang > 0) { kind = 'boomerang'; frac = p.boomerang / RULES.BOOMERANG_TIME; }

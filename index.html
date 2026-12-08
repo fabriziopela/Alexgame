@@ -30,6 +30,7 @@
       <div id="progress"><i id="progress-fill"></i><b id="progress-head"></b></div>
     </div>
     <div class="hud-right">
+      <div id="hud-coins" class="coin-pill small" aria-label="Monete raccolte"><span class="coin-ico"></span><b>0</b></div>
       <div id="score">0</div>
       <button id="btn-pause" class="icon-btn" aria-label="Pausa">❚❚</button>
     </div>
@@ -59,9 +60,11 @@
     <div class="title-wrap">
       <div class="logo">ALEX <em>the</em> MINER</div>
       <p class="tagline">Scava, salta e sopravvivi a 10 livelli tra foreste, deserti e miniere.</p>
+      <div id="title-coins" class="coin-pill" aria-label="Monete"><span class="coin-ico"></span><b>0</b></div>
       <button class="btn primary" id="btn-play">GIOCA</button>
       <div class="row">
         <button class="btn" id="btn-levels">LIVELLI</button>
+        <button class="btn shop-btn" id="btn-shop">NEGOZIO</button>
         <button class="btn" id="btn-audio-title">AUDIO: ON</button>
       </div>
       <p class="version muted" id="version"></p>
@@ -73,6 +76,14 @@
     <div class="panel wide">
       <div class="panel-head"><button class="icon-btn" id="btn-levels-back" aria-label="Indietro">‹</button><h2>Scegli il livello</h2><span></span></div>
       <div id="level-grid"></div>
+    </div>
+  </section>
+
+  <section id="screen-shop" class="screen dim">
+    <div class="panel wide">
+      <div class="panel-head"><button class="icon-btn" id="btn-shop-back" aria-label="Indietro">‹</button><h2>Negozio</h2><div id="shop-coins" class="coin-pill"><span class="coin-ico"></span><b>0</b></div></div>
+      <div id="shop-grid"></div>
+      <p class="muted shop-note">Monete: 1 ogni 200 punti in ogni livello, più quelle nascoste nei blocchi. Si tengono anche se il livello è perso.</p>
     </div>
   </section>
 

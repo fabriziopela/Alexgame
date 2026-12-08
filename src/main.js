@@ -4,6 +4,8 @@ import { LEVELS } from './world/levels.js';
 import { generateLevel } from './world/generator.js';
 import { Session } from './game/session.js';
 import { upgradeEffects } from './game/upgrades.js';
+import { bankAttempt } from './game/economy.js';
+import { Shop } from './ui/shop.js';
 import { Renderer } from './render/scene.js';
 import { THEMES } from './render/themes.js';
 import { Input } from './core/input.js';
@@ -31,6 +33,7 @@ class App {
     this.hud = new Hud();
     this.screens = new Screens();
     this.controls = new TouchControls();
+    this.shop = new Shop(() => { saveProgress(this.save); this.audio.play('buy'); this.updateCoins(); });
     this.input = new Input(this.controls.layer, () => this.controls.rects());
     this.input.onPause = () => (this.state === 'playing' ? this.pause() : this.state === 'paused' ? this.resume() : null);
     this.input.onButton = () => { try { navigator.vibrate?.(8); } catch { /* */ } };
@@ -45,12 +48,35 @@ class App {
     $('version').textContent = `${GAME_TITLE} · versione ${GAME_VERSION}`;
     document.title = GAME_TITLE;
     this.updateAudioLabels();
+    this.updateCoins();
+  }
+
+  updateCoins() {
+    $('title-coins').querySelector('b').textContent = this.save.coins;
+  }
+
+  /** Accredita le monete del tentativo in corso (una sola volta). */
+  bankCurrent() {
+    const s = this.session;
+    if (!s || s.status === 'intro' || s.banked) return null;
+    const r = bankAttempt(this.save, s);
+    saveProgress(this.save);
+    this.updateCoins();
+    return r;
+  }
+
+  showShop() {
+    this.state = 'shop';
+    this.screens.show('shop');
+    this.shop.open(this.save);
   }
 
   bindUi() {
     const click = (id, fn) => $(id).addEventListener('click', (e) => { e.stopPropagation(); this.audio.unlock(); this.audio.play('click'); fn(); });
     click('btn-play', () => { this.enterFullscreen(); this.startLevel(Math.min(this.save.unlocked, LEVELS.length)); });
     click('btn-levels', () => this.showLevels());
+    click('btn-shop', () => this.showShop());
+    click('btn-shop-back', () => this.showTitle());
     click('btn-levels-back', () => this.showTitle());
     click('btn-audio-title', () => this.toggleAudio());
     click('btn-audio-pause', () => this.toggleAudio());
@@ -110,6 +136,8 @@ class App {
   }
 
   showTitle() {
+    this.bankCurrent();
+    this.updateCoins();
     this.state = 'title';
     this.audio.music(null);
     this.hud.show(false); this.controls.show(false);
@@ -118,6 +146,7 @@ class App {
   }
 
   showLevels() {
+    this.bankCurrent();
     this.state = 'levels';
     this.audio.music(null);
     this.hud.show(false); this.controls.show(false);
@@ -127,6 +156,7 @@ class App {
   }
 
   startLevel(id) {
+    this.bankCurrent();
     this.levelId = Math.max(1, Math.min(LEVELS.length, id));
     const recipe = LEVELS[this.levelId - 1];
     this.session = new Session(generateLevel(recipe), upgradeEffects(this.save.upgrades));
@@ -184,14 +214,13 @@ class App {
     this.controls.show(false);
     this.audio.music(null);
     let record = false;
-    if (won) {
-      record = recordResult(this.save, s.recipe.id, s.recipe.time - s.time, s.score).newRecord;
-      saveProgress(this.save);
-    }
+    if (won) record = recordResult(this.save, s.recipe.id, s.recipe.time - s.time, s.score).newRecord;
+    const bank = this.bankCurrent() || { fromBlocks: 0, fromScore: 0, total: 0 };
+    saveProgress(this.save);
     setTimeout(() => {
       if (this.session !== s) return;
       this.state = 'result';
-      this.screens.result({ won, reason: s.lostReason, session: s, record, last: won && s.recipe.id === LEVELS.length });
+      this.screens.result({ won, reason: s.lostReason, session: s, record, last: won && s.recipe.id === LEVELS.length, bank });
       this.screens.show('result');
     }, won ? 1300 : 900);
   }
