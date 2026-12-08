@@ -20,6 +20,7 @@ const FILES = [
   './src/game/physics.js',
   './src/game/pickups.js',
   './src/game/player.js',
+  './src/game/projectiles.js',
   './src/game/session.js',
   './src/game/upgrades.js',
   './src/main.js',

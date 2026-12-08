@@ -114,6 +114,7 @@ export class Player {
       if (session.onTileBroken && r.broken) session.onTileBroken(x, y, r);
     }
     const box = this.attackBox(fx);
+    if (session.smashProjectiles) session.smashProjectiles(box);
     for (const e of session.enemies || []) {
       if (e.alive && aabbOverlap(box, e.body)) session.damageEnemy(e, this.facing);
     }

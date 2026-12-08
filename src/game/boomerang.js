@@ -61,6 +61,7 @@ export class Boomerang {
     }
     // Nemici: un colpo per nemico per tratta.
     const box = { x: this.x, y: this.y - 0.35, w: 0.7, h: 0.7 };
+    if (session.smashProjectiles) session.smashProjectiles(box);
     for (const e of session.enemies || []) {
       if (!e.alive || this.hitSet.has(e)) continue;
       if (aabbOverlap(box, e.body)) {

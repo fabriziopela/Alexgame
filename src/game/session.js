@@ -21,6 +21,7 @@ export class Session {
     this.player = new Player(level.spawn.x, level.spawn.y);
     this.enemies = level.enemies.map((e) => new Enemy(e.type, e.x, e.y, level.recipe));
     this.pickups = [];
+    this.projectiles = [];
     this.boomerangs = [];
     this.time = level.recipe.time;
     this.elapsed = 0;
@@ -133,13 +134,19 @@ export class Session {
     }
     this.pickups = this.pickups.filter((pk) => pk.alive);
 
-    // Contatto con i nemici.
+    // Contatto con i nemici (il fantasma trasparente non tocca e non si tocca).
     const hitBox = { x: p.body.x, y: p.body.y + 0.1, w: p.body.w * 0.8, h: p.body.h * 0.85 };
     for (const e of this.enemies) {
-      if (!e.alive || !e.active || !aabbOverlap(hitBox, e.body)) continue;
+      if (!e.harmful() || !aabbOverlap(hitBox, e.body)) continue;
       if (p.star > 0) { e.kill(this, true); this.scoreEnemy(e); }
       else this.hurtPlayer(e.body.x);
     }
+    // Proiettili.
+    for (const pr of this.projectiles) {
+      pr.update(dt, this);
+      if (pr.alive && aabbOverlap(hitBox, pr.box)) { pr.alive = false; this.hurtPlayer(pr.x); }
+    }
+    this.projectiles = this.projectiles.filter((pr) => pr.alive);
 
     // Pericoli e buche.
     const hz = this.playerHazard();
@@ -217,6 +224,13 @@ export class Session {
       this.level.bonusLoot.delete(`${x},${y}`);
       this.pickups.push(new Pickup(kind, x + 0.5, y));
       this.emit('bonus', { x, y, kind });
+    }
+  }
+
+  /** Distrugge i proiettili nel riquadro (colpo di piccone o boomerang). */
+  smashProjectiles(box) {
+    for (const pr of this.projectiles) {
+      if (pr.alive && aabbOverlap(box, pr.box)) { pr.alive = false; this.emit('projectileHit', { x: pr.x, y: pr.y, kind: pr.kind }); }
     }
   }
 
