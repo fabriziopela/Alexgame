@@ -65,7 +65,7 @@ export const LEVELS = [
   },
   {
     ...base, id: 10, hint: "L'ultima sfida. Buona fortuna, Alex!", name: "L'Abisso", theme: 'abyss', indoor: true, seed: 10010,
-    length: 354, maxGap: 4, enemyRate: 0.6, enemyMix: { zombie: 0.5, mummy: 0.5 }, enemySpeed: 2.55,
+    length: 378, maxGap: 4, enemyRate: 0.6, enemyMix: { zombie: 0.5, mummy: 0.5 }, enemySpeed: 2.55,
     zombieHp: 2, mummyHp: 3, bonusRate: 0.32, powerTable: { heart: 5, boomerang: 3, star: 2 },
     weights: { flat: 1, stepUp: 2, stepDown: 2, gap: 2, lavaGap: 4, floating: 3, spikeRow: 3, retractSpikes: 3, digWall: 3, lowTunnel: 2, enemyGroup: 4, bonusNiche: 2 },
   },

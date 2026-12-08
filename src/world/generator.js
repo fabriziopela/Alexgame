@@ -1,6 +1,6 @@
 // Generatore guidato: ricetta + seme → livello deterministico.
 import { Grid } from './grid.js';
-import { T } from './tiles.js';
+import { T, TILE_INFO } from './tiles.js';
 import { createRng } from '../core/rng.js';
 import { SEGMENTS, MATERIALS, GRID_H, writeColumn } from './segments.js';
 import { validateLevel } from './validator.js';
@@ -52,8 +52,50 @@ function buildOnce(recipe, seed) {
   level.exitX = endStart + 5;
   for (let y = ctx.groundY; y < ctx.groundY + 3; y++) grid.set(level.exitX, y, T.EXIT);
   level.colGround = ctx.colGround;
+  level.coinLoot = placeCoins(level, seed);
   grid.dirtyChunks.clear();
   return level;
+}
+
+/**
+ * Monete nascoste: 3 venature d'oro (3-5 monete) e monete singole nei blocchi
+ * rompibili sopra il terreno (muri, piedistalli; casse per prime), fino a 20-30 in totale.
+ * Usa un RNG dedicato: il resto del livello non cambia.
+ */
+function placeCoins(level, seed) {
+  const rng = createRng(seed * 31 + 7);
+  const { grid, colGround } = level;
+  const loot = new Map();
+  const walls = [], crates = [], faces = [];
+  for (let x = START_COLS; x < grid.w - END_COLS; x++) {
+    const g = colGround[x];
+    for (let y = 1; y < grid.h; y++) {
+      const id = grid.get(x, y);
+      const info = TILE_INFO[id];
+      if (!info.solid || !info.breakable || info.bonus) continue;
+      if (g >= 0 && y >= g) (id === T.CRATE ? crates : walls).push([x, y]);
+      // faccia esposta di un gradino (blocco con aria a sinistra, sopra il terreno precedente)
+      else if (g >= 0 && y < g && y >= g - 2 && !grid.isSolid(x - 1, y) && colGround[x - 1] >= 0) faces.push([x, y]);
+    }
+  }
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng.next() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  shuffle(walls); shuffle(crates); shuffle(faces);
+  const target = rng.int(22, 28);
+  let total = 0;
+  // venature d'oro: prima nei muri, poi nelle facce dei gradini
+  const goldSpots = [...walls.splice(0, 3), ...faces.splice(0, 3)].slice(0, 3);
+  for (const [x, y] of goldSpots) {
+    grid.set(x, y, T.GOLD);
+    const v = rng.int(3, 5);
+    loot.set(`${x},${y}`, v);
+    total += v;
+  }
+  for (const [x, y] of [...crates, ...walls, ...faces]) {
+    if (total >= target) break;
+    loot.set(`${x},${y}`, 1);
+    total++;
+  }
+  return loot;
 }
 
 /**

@@ -2,7 +2,7 @@
 export const T = Object.freeze({
   AIR: 0, GRASS: 1, DIRT: 2, SAND: 3, SANDSTONE: 4, STONE: 5, DARKSTONE: 6,
   WOOD: 7, LEAVES: 8, CRATE: 9, BONUS: 10, BEDROCK: 11, LAVA: 12, SPIKES: 13,
-  SPIKES_RETRACT: 14, EXIT: 15, BRICK: 16, PLATFORM: 17,
+  SPIKES_RETRACT: 14, EXIT: 15, BRICK: 16, PLATFORM: 17, GOLD: 18,
 });
 
 const def = (name, o = {}) => ({
@@ -29,4 +29,6 @@ TILE_INFO[T.EXIT] = def('exit');
 TILE_INFO[T.BRICK] = def('brick', { solid: true, breakable: true, hp: 2 });
 // piattaforme sospese: indistruttibili, altrimenti il percorso potrebbe diventare impossibile
 TILE_INFO[T.PLATFORM] = def('platform', { solid: true });
+// venatura d'oro: contiene 3-5 monete
+TILE_INFO[T.GOLD] = def('gold', { solid: true, breakable: true, hp: 2 });
 Object.freeze(TILE_INFO);

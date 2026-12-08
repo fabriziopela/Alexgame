@@ -25,6 +25,8 @@ export class Session {
     this.time = level.recipe.time;
     this.elapsed = 0;
     this.score = 0;
+    this.coins = 0;
+    this.banked = false;
     this.status = 'intro';
     this.lostReason = null;
     this.events = [];
@@ -124,7 +126,10 @@ export class Session {
     this.boomerangs = this.boomerangs.filter((bm) => bm.alive);
     for (const pk of this.pickups) {
       pk.update(dt, this);
-      if (pk.alive && pk.age > 0.25 && aabbOverlap(p.body, pk.body)) this.applyPickup(pk);
+      if (pk.alive && pk.age > 0.25 && aabbOverlap(p.body, pk.body)) {
+        if (pk.kind === 'coin') this.collectCoin(pk);
+        else this.applyPickup(pk);
+      }
     }
     this.pickups = this.pickups.filter((pk) => pk.alive);
 
@@ -186,8 +191,26 @@ export class Session {
     this.emit('respawn', { x: b.x, y: b.y });
   }
 
+  collectCoin(pk) {
+    pk.alive = false;
+    this.coins += pk.value;
+    this.emit('coin', { value: pk.value, x: pk.body.x, y: pk.body.y, total: this.coins });
+  }
+
   onTileBroken(x, y, r) {
     this.stats.blocks++;
+    const coinKey = `${x},${y}`;
+    const coins = this.level.coinLoot ? this.level.coinLoot.get(coinKey) : 0;
+    if (coins) {
+      this.level.coinLoot.delete(coinKey);
+      for (let i = 0; i < coins; i++) {
+        const c = new Pickup('coin', x + 0.5, y, 1);
+        c.body.vx = (i - (coins - 1) / 2) * 1.6;
+        c.body.vy = 6 + (i % 2);
+        this.pickups.push(c);
+      }
+      this.emit('coinBlock', { x, y, coins });
+    }
     this.score += r.wasBonus ? SCORE.BONUS_BLOCK : SCORE.BLOCK;
     if (r.wasBonus) {
       const kind = this.level.bonusLoot.get(`${x},${y}`) || 'heart';
