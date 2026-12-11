@@ -48,7 +48,10 @@ export class Screens {
     const rows = won
       ? [['Tempo', formatTime(used)], ['Bonus tempo', `+${s.timeBonus}`], ['Nemici sconfitti', s.stats.enemies], ['Blocchi rotti', s.stats.blocks], ['Punteggio', s.score]]
       : [['Avanzamento', `${Math.round(s.progress() * 100)}%`], ['Nemici sconfitti', s.stats.enemies], ['Punteggio', s.score], ['', 'Il livello ricomincia da capo']];
-    if (bank) rows.splice(rows.length - (won ? 0 : 1), 0, ['Monete guadagnate', `${bank.total} (${bank.fromBlocks} dai blocchi + ${bank.fromScore} dal punteggio)`]);
+    if (bank) {
+      const bonus = bank.bonus > 0 ? ` + ${bank.bonus} bonus guadagno` : '';
+      rows.splice(rows.length - (won ? 0 : 1), 0, ['Monete guadagnate', `${bank.total} (${bank.fromBlocks} dai blocchi + ${bank.fromScore} dal punteggio${bonus})`]);
+    }
     stats.innerHTML = `<dl class="stats">${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
     document.getElementById('btn-next').classList.toggle('hidden', !won || last);
     document.getElementById('btn-retry').textContent = won ? 'RIGIOCA' : 'RIPROVA';

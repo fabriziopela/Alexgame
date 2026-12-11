@@ -215,7 +215,7 @@ class App {
     this.audio.music(null);
     let record = false;
     if (won) record = recordResult(this.save, s.recipe.id, s.recipe.time - s.time, s.score).newRecord;
-    const bank = this.bankCurrent() || { fromBlocks: 0, fromScore: 0, total: 0 };
+    const bank = this.bankCurrent() || { fromBlocks: 0, fromScore: 0, bonus: 0, total: 0 };
     saveProgress(this.save);
     setTimeout(() => {
       if (this.session !== s) return;
