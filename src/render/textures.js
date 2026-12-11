@@ -12,7 +12,7 @@ export const A = {
   GRASS_TOP: 0, GRASS_SIDE: 1, DIRT: 2, SAND: 3, SANDSTONE_SIDE: 4, SANDSTONE_TOP: 5, STONE: 6, DARKSTONE: 7,
   WOOD_SIDE: 8, WOOD_TOP: 9, LEAVES: 10, CRATE: 11, BONUS: 12, BEDROCK: 13, BRICK: 14, LAVA: 15,
   CRACK1: 16, CRACK2: 17, MINE_WALL: 18, TOMB_WALL: 19, CACTUS: 20, PLANK: 21, ORE_WALL: 22, STONE_TOP: 23,
-  PLATFORM: 24, GOLD: 25,
+  PLATFORM: 24, GOLD: 25, PYRAMID: 26, GATE: 27,
 };
 
 /** [lato, sopra] per ogni tipo di blocco. */
@@ -31,6 +31,8 @@ export const TILE_FACES = {
   [T.BRICK]: [A.BRICK, A.BRICK],
   [T.PLATFORM]: [A.PLATFORM, A.PLATFORM],
   [T.GOLD]: [A.GOLD, A.GOLD],
+  [T.PYRAMID]: [A.PYRAMID, A.PYRAMID],
+  [T.GATE]: [A.GATE, A.GATE],
 };
 
 const hex = (c) => {
@@ -143,6 +145,19 @@ const DRAW = {
     for (let i = 0; i < 3; i++) { let x = p.rng.int(1, 13), y = p.rng.int(1, 6); for (let k = 0; k < 7; k++) { p.px(x, y, '#e0a91c'); x += p.rng.int(0, 1); y += 1; } }
     for (let i = 0; i < 6; i++) { const x = p.rng.int(2, 12), y = p.rng.int(2, 12); p.px(x, y, '#ffd84a'); p.px(x + 1, y, '#ffd84a'); p.px(x, y + 1, '#fff2a0'); }
     p.border('#7c7266', 0.7);
+  },
+  [A.PYRAMID]: (p) => {
+    // grandi conci di arenaria della piramide
+    p.fill('#c9a463'); p.speckle('#c9a463', 40, 0.88, 1.1);
+    for (let x = 0; x < 16; x++) { p.px(x, 7, '#8a6a3a'); p.px(x, 15, '#8a6a3a'); }
+    for (let y = 0; y < 8; y++) { p.px(5, y, '#8a6a3a'); p.px(12, y + 8, '#8a6a3a'); }
+    p.border('#c9a463', 0.75);
+  },
+  [A.GATE]: (p) => {
+    // cancello di bronzo a sbarre
+    p.fill('#2a1d12');
+    for (let x = 1; x < 16; x += 4) for (let y = 0; y < 16; y++) { p.px(x, y, '#c08a3a'); p.px(x + 1, y, '#8a5a1a'); }
+    for (const y of [3, 12]) for (let x = 0; x < 16; x++) p.px(x, y, '#d8a04a');
   },
   [A.ORE_WALL]: (p) => {
     p.fill('#4c4039'); p.speckle('#4c4039', 90, 0.65, 1.3);

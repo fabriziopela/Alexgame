@@ -10,7 +10,7 @@ import { Renderer } from './render/scene.js';
 import { THEMES } from './render/themes.js';
 import { Input } from './core/input.js';
 import { GameAudio } from './core/audio.js';
-import { loadSave, saveProgress, recordResult, markTreasure } from './core/save.js';
+import { loadSave, saveProgress, recordResult, markTreasure, markBoss } from './core/save.js';
 import { placeMineTreasure, shouldPlaceTreasure, levelHint } from './world/treasure.js';
 import { createRng } from './core/rng.js';
 import { Hud } from './ui/hud.js';
@@ -22,6 +22,7 @@ const params = new URLSearchParams(location.search);
 const MAX_STEPS = 5;
 
 const SOUND_EVENTS = new Set(['jump', 'swing', 'chip', 'break', 'bonus', 'pickup', 'hurt', 'enemyHit', 'enemyDie', 'windup', 'throw', 'clink', 'tick', 'starOn', 'respawn', 'win', 'lose',
+  'cameraFocus', 'bossEmerge', 'potion', 'summon', 'sandWarn', 'sand', 'bossHit', 'bossPhase', 'bossDefeated', 'beam', 'gateOpen', 'fragment',
   'coin', 'coinBlock', 'batDive', 'scorpionDash', 'ghost', 'fireball', 'rockShake', 'rockShatter', 'log', 'logBreak', 'blade', 'crusher', 'pendulum', 'dart', 'fire', 'projectileHit']);
 /** Suono da riprodurre per un evento (la carica del golem ha un verso proprio). */
 const soundFor = (e) => (e.type === 'windup' && e.enemy === 'golem' ? 'golem' : e.type);
@@ -62,6 +63,8 @@ class App {
     const s = this.session;
     if (!s || s.status === 'intro' || s.banked) return null;
     const r = bankAttempt(this.save, s);
+    // frammento del boss riscosso: d'ora in poi il piedistallo resta vuoto
+    if (s.fragmentTaken) markBoss(this.save, s.recipe.id);
     saveProgress(this.save);
     this.updateCoins();
     return r;
@@ -164,7 +167,7 @@ class App {
     const level = generateLevel(recipe);
     // tesoro della miniera: posizioni nuove a ogni partita, finché il livello non è completato
     if (shouldPlaceTreasure(this.save, level)) placeMineTreasure(level, createRng((Date.now() ^ (Math.random() * 1e9)) >>> 0));
-    this.session = new Session(level, upgradeEffects(this.save.upgrades));
+    this.session = new Session(level, upgradeEffects(this.save.upgrades), { bossLooted: this.save.bosses.includes(recipe.id) });
     this.renderer.start(this.session);
     this.hud.reset();
     this.hud.update(this.session, 0);
@@ -251,7 +254,12 @@ class App {
       const events = s.drainEvents();
       if (events.length) {
         this.renderer.handleEvents(events);
-        for (const e of events) if (SOUND_EVENTS.has(e.type)) this.audio.play(soundFor(e));
+        for (const e of events) {
+          if (SOUND_EVENTS.has(e.type)) this.audio.play(soundFor(e));
+          // musica dello scontro con il boss
+          if (e.type === 'bossEmerge') this.audio.music('boss');
+          if (e.type === 'gateOpen') this.audio.music(THEMES[s.recipe.theme].music);
+        }
       }
       if (this.state === 'playing' && (s.status === 'won' || s.status === 'lost')) this.finish();
       if (this.state !== 'title' && this.state !== 'levels') this.hud.update(s, dt);

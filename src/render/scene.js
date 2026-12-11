@@ -5,8 +5,9 @@ import { buildAtlas, tileTexture, gradientTexture, silhouetteTexture, A } from '
 import { BlockLayer, makeAtlasMaterial, cubesMesh } from './blocks.js';
 import { makeMiner, makeZombie, makeMummy, makeThrownPickaxe, makePickup, makeBat, makeScorpion, makeGhost, makeSalamander, makeGolem, makeEliteZombie, makeFireball, makeDart } from './models.js';
 import { createTrapView } from './traps.js';
+import { makeSandQueen, makeFragment, makePotion, makeCloud, makeSandFall, makeBeam, makePyramidDecor } from './boss.js';
 
-const ENEMY_MODELS = { zombie: makeZombie, mummy: makeMummy, zombieElite: makeEliteZombie, bat: makeBat, scorpion: makeScorpion, ghost: makeGhost, salamander: makeSalamander, golem: makeGolem };
+const ENEMY_MODELS = { sandQueen: makeSandQueen, zombie: makeZombie, mummy: makeMummy, zombieElite: makeEliteZombie, bat: makeBat, scorpion: makeScorpion, ghost: makeGhost, salamander: makeSalamander, golem: makeGolem };
 import { Particles } from './particles.js';
 import { createRng } from '../core/rng.js';
 import { T } from '../world/tiles.js';
@@ -123,13 +124,19 @@ export class Renderer {
     this.miner = makeMiner();
     this.levelGroup.add(this.miner.group);
     this.minerShadow = this.makeShadow(0.9);
-    this.enemyViews = session.enemies.map((e) => {
-      const v = (ENEMY_MODELS[e.type] || makeZombie)();
-      v.group.visible = false;
-      this.levelGroup.add(v.group);
-      v.shadow = this.makeShadow(e.def?.flying ? 0.6 : Math.max(0.9, e.body.w * 1.2));
-      return v;
-    });
+    // viste dei nemici create al bisogno (anche per boss e mummie evocate durante lo scontro)
+    this.enemyViews = new Map();
+    for (const e of session.enemies) this.enemyView(e);
+    this.focus = null;
+    this.beams = [];
+    this.bossDecor = level.boss ? makePyramidDecor(level.boss) : null;
+    if (this.bossDecor) this.levelGroup.add(this.bossDecor.group);
+    this.pedestalFragment = null;
+    if (level.boss && !session.bossLooted) {
+      this.pedestalFragment = makeFragment();
+      this.pedestalFragment.group.position.set(level.boss.pedestalX + 0.5, level.boss.floor + 0.68, 0);
+      this.levelGroup.add(this.pedestalFragment.group);
+    }
     this.trapViews = session.traps.map((t) => {
       const v = createTrapView(t);
       this.levelGroup.add(v.group);
@@ -144,6 +151,18 @@ export class Renderer {
     this.camX = session.player.body.x + 3;
     this.camY = session.player.body.y + 2.4;
     this.lookAhead = 2.5;
+  }
+
+  enemyView(e) {
+    let v = this.enemyViews.get(e);
+    if (!v) {
+      v = (ENEMY_MODELS[e.type] || makeZombie)();
+      v.group.visible = false;
+      this.levelGroup.add(v.group);
+      v.shadow = this.makeShadow(e.def?.flying ? 0.6 : Math.max(0.9, e.body.w * 1.2));
+      this.enemyViews.set(e, v);
+    }
+    return v;
   }
 
   makeShadow(size) {
@@ -243,9 +262,10 @@ export class Renderer {
         cubes.push({ x: x + 0.5, y: top + 2 - 0.5 + 0.5, z, side: A.LEAVES, color: theme.tint });
       }
     } else if (theme.deco === 'cacti') {
+      const inBoss = (x) => level.boss && x >= level.boss.wallX - 3 && x <= level.boss.gateX + 2;
       for (let x = 4; x < w - 3; x += rng.int(5, 11)) {
         const base = groundAt(x);
-        if (base < 0) continue;
+        if (base < 0 || inBoss(x)) continue;
         const z = rng.chance(0.5) ? -2 : -3;
         const hgt = rng.int(2, 4);
         for (let y = 0; y < hgt; y++) cubes.push({ x: x + 0.5, y: base + y + 0.5, z, sx: 0.7, sz: 0.7, side: A.CACTUS, color: theme.tint });
@@ -373,9 +393,19 @@ export class Renderer {
         case 'coinBlock': P.burst(e.x + 0.5, e.y + 0.6, ['#ffd84a', '#fff2a0', '#e0a91c'], 10 + e.coins * 3, { speed: 4, up: 5, size: 0.08, gravity: 8 }); break;
         case 'rockShatter': P.burst(e.x, e.y + 0.4, ['#6d6258', '#4a423b', '#8a7f74'], 18, { speed: 5, up: 4 }); this.shake = Math.max(this.shake, 0.15); break;
         case 'logBreak': P.burst(e.x, e.y + 0.5, ['#6b4423', '#c8955a'], 14, { speed: 4, up: 4 }); break;
-        case 'projectileHit': P.burst(e.x, e.y, e.kind === 'fireball' ? ['#ffcc33', '#ff6a1a', '#ffffff'] : ['#cfd6de', '#6b4a2a'], 10, { speed: 3, up: 2, size: 0.08, life: 0.4 }); break;
+        case 'projectileHit': P.burst(e.x, e.y, e.kind === 'fireball' ? ['#ffcc33', '#ff6a1a', '#ffffff'] : e.kind === 'potion' ? ['#3fd46a', '#c8ffd8', '#ffffff'] : ['#cfd6de', '#6b4a2a'], 10, { speed: 3, up: 2, size: 0.08, life: 0.4 }); break;
         case 'crusher': this.shake = Math.max(this.shake, 0.12); break;
         case 'fire': P.burst(e.x, e.y + 0.4, ['#ffcc33', '#ff6a1a'], 8, { speed: 1.5, up: 7, size: 0.1, life: 0.5, gravity: -2 }); break;
+        case 'cameraFocus': this.focus = { x: e.x, y: e.y, until: this.time + e.duration }; break;
+        case 'bossEmerge': P.burst(e.x, e.y + 0.3, ['#e8cf8c', '#cfb26e', '#8a6a3a', '#ffffff'], 70, { speed: 8, up: 10, size: 0.16, life: 1.2 }); this.shake = 0.8; break;
+        case 'bossHit': P.burst(e.x, e.y + 1.4, ['#ffd84a', '#ffffff', '#7ff6ff'], 16, { speed: 5, up: 4, size: 0.1, life: 0.5 }); this.shake = Math.max(this.shake, 0.2); break;
+        case 'bossPhase': this.shake = 0.4; P.burst(e.x ?? this.camX, (this.session.level.boss?.floor ?? 0) + 4, ['#c060ff', '#ffd84a'], 30, { speed: 6, up: 3, size: 0.1 }); break;
+        case 'bossDefeated': P.burst(e.x, e.y + 1, ['#ffd84a', '#ffffff', '#c060ff'], 60, { speed: 7, up: 7, size: 0.12, life: 1.2 }); this.shake = 0.5; break;
+        case 'beam': { const bm = makeBeam(); bm.group.position.set(e.x, e.y, 0); this.levelGroup.add(bm.group); this.beams.push(bm); break; }
+        case 'sand': P.burst(e.x, e.y + 0.2, ['#e8cf8c', '#cfb26e'], 24, { speed: 4, up: 3, size: 0.12 }); this.shake = Math.max(this.shake, 0.15); break;
+        case 'summon': P.burst(e.x, e.y, ['#c060ff', '#ddd2b0'], 20, { speed: 4, up: 2, size: 0.1 }); break;
+        case 'gateOpen': P.burst(e.x + 0.5, e.y + 1.5, ['#c08a3a', '#e8cf8c'], 24, { speed: 4, up: 4, size: 0.1 }); break;
+        case 'fragment': P.burst(e.x, e.y + 0.6, ['#c060ff', '#f0b8ff', '#ffffff'], 40, { speed: 5, up: 6, size: 0.1, gravity: 6, life: 1 }); break;
         case 'win': P.burst(this.session.player.body.x, this.session.player.body.y + 2, ['#ffd84a', '#7ff0ff', '#ff6fb1', '#ffffff'], 60, { speed: 7, up: 8, size: 0.12, gravity: 9, life: 1.4 }); break;
         default: break;
       }
@@ -394,10 +424,13 @@ export class Renderer {
     }
     // camera: segue il minatore con anticipo nella direzione di marcia
     this.lookAhead += (p.facing * 2.6 - this.lookAhead) * Math.min(1, dt * 2.2);
-    const tx = p.body.x + this.lookAhead;
+    let tx = p.body.x + this.lookAhead;
     const groundRef = p.lastSafe.y;
-    const ty = Math.max(groundRef, p.body.y - 1.2) + 2.3;
-    this.camX += (tx - this.camX) * Math.min(1, dt * 5);
+    let ty = Math.max(groundRef, p.body.y - 1.2) + 2.3;
+    let camSpeed = 5;
+    // regia: la telecamera si concentra su un punto per qualche istante
+    if (this.focus && this.time < this.focus.until) { tx = this.focus.x; ty = this.focus.y + 1.2; camSpeed = 7; }
+    this.camX += (tx - this.camX) * Math.min(1, dt * camSpeed);
     this.camY += (ty - this.camY) * Math.min(1, dt * (p.body.y < groundRef - 1 ? 6 : 2.6));
     this.camX = Math.max(this.camX, 7);
     this.camX = Math.min(this.camX, s.grid.w - 7);
@@ -420,23 +453,32 @@ export class Renderer {
     this.miner.animate(p, dt);
     this.placeShadow(this.minerShadow, p.body);
     // nemici
-    s.enemies.forEach((e, i) => {
-      const v = this.enemyViews[i];
+    for (const e of s.enemies) {
+      const v = this.enemyView(e);
       const near = Math.abs(e.body.x - this.camX) < 20;
-      v.group.visible = e.alive && near;
-      v.shadow.visible = v.group.visible;
-      if (!v.group.visible) return;
-      v.group.position.set(e.body.x, e.body.y, 0);
-      v.animate(e, dt);
-      this.placeShadow(v.shadow, e.body);
-    });
+      // il boss resta visibile anche durante il fascio di luce
+      const show = near && (e.alive || (e.isBoss && s.bossState === 'beam'));
+      v.group.visible = show;
+      v.shadow.visible = show && e.alive;
+      if (!show) continue;
+      if (!(e.isBoss && s.bossState === 'beam')) v.group.position.set(e.body.x, e.body.y, 0);
+      v.animate(e, dt, s);
+      if (e.alive) this.placeShadow(v.shadow, e.body);
+    }
+    // frammento sul piedistallo (fino a quando non diventa raccoglibile)
+    if (this.pedestalFragment) {
+      this.pedestalFragment.group.visible = s.bossState !== 'done';
+      this.pedestalFragment.animate(null, dt);
+    }
+    for (const bm of this.beams) bm.update(dt);
+    if (this.bossDecor) for (const [i, t] of this.bossDecor.torches.entries()) t.scale.y = 1 + Math.sin(this.time * 9 + i) * 0.2;
     // power-up
     const seen = new Set();
     for (const pk of s.pickups) {
       seen.add(pk);
       let v = this.pickupViews.get(pk);
       if (!v) {
-        v = makePickup(pk.kind);
+        v = pk.kind === 'fragment' ? makeFragment() : makePickup(pk.kind);
         const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: pk.kind === 'heart' ? '#ff5a6a' : pk.kind === 'star' ? '#ffe066' : '#7ff0ff', transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
         glow.scale.set(1.6, 1.6, 1); glow.position.y = 0.35;
         v.group.add(glow);
@@ -466,7 +508,7 @@ export class Renderer {
       seenP.add(pr);
       let v = this.projectileViews.get(pr);
       if (!v) {
-        v = pr.kind === 'fireball' ? makeFireball() : makeDart();
+        v = pr.kind === 'fireball' ? makeFireball() : pr.kind === 'potion' ? makePotion() : pr.kind === 'cloud' ? makeCloud() : pr.kind === 'sand' ? makeSandFall(pr) : makeDart();
         if (pr.kind === 'fireball') {
           const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: '#ff7a2a', transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
           glow.scale.set(1.4, 1.4, 1);
@@ -475,7 +517,7 @@ export class Renderer {
         this.levelGroup.add(v.group);
         this.projectileViews.set(pr, v);
       }
-      v.group.position.set(pr.x, pr.y, 0.2);
+      if (pr.kind !== 'sand') v.group.position.set(pr.x, pr.y, 0.2);
       if (pr.kind === 'dart') v.group.rotation.y = pr.vx > 0 ? Math.PI : 0;
       v.animate(pr, dt);
     }

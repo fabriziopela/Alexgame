@@ -25,6 +25,10 @@ export class Hud {
     this.hearts.innerHTML = `<span class="hslot">${HEART_SVG.replace('class="heart"', 'class="heart bg"')}${HEART_SVG.replace('class="heart"', 'class="heart fg"')}</span>`.repeat(RULES.MAX_HEARTS);
     this.last = {};
     this.shownScore = 0;
+    this.bossBar = document.getElementById('boss-bar');
+    // 15 tacche: le prime 5 viola (fase 1), poi arancioni (fase 2), poi rosse (fase 3)
+    this.bossBar.querySelector('.segs').innerHTML = Array.from({ length: 15 }, (_, i) => `<i class="seg p${1 + Math.floor((14 - i) / 5)}"></i>`).join('');
+    this.segs = [...this.bossBar.querySelectorAll('.seg')];
   }
   show(on) { this.el.classList.toggle('hidden', !on); }
   reset() { this.last = {}; this.shownScore = 0; }
@@ -69,6 +73,13 @@ export class Hud {
       this.last.power = kind;
     }
     if (kind) this.powerFill.style.width = `${(frac * 100).toFixed(1)}%`;
+    const showBoss = s.bossState === 'emerge' || s.bossState === 'fight';
+    if (this.last.boss !== showBoss) { this.bossBar.classList.toggle('hidden', !showBoss); this.last.boss = showBoss; }
+    if (s.queen && this.last.bossHits !== s.queen.hits) {
+      // si svuota da destra a sinistra
+      this.segs.forEach((seg, i) => seg.classList.toggle('lost', i >= 15 - s.queen.hits));
+      this.last.bossHits = s.queen.hits;
+    }
     const pr = `${(s.progress() * 100).toFixed(1)}%`;
     if (this.last.pr !== pr) { this.progFill.style.width = pr; this.progHead.style.left = pr; this.last.pr = pr; }
   }

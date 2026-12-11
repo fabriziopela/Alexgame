@@ -27,6 +27,7 @@ const FILES = [
   './src/game/upgrades.js',
   './src/main.js',
   './src/render/blocks.js',
+  './src/render/boss.js',
   './src/render/models.js',
   './src/render/particles.js',
   './src/render/scene.js',

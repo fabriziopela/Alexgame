@@ -64,6 +64,14 @@ button { font-family: inherit; }
 }
 .icon-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
 
+#boss-bar { display: flex; flex-direction: column; align-items: center; gap: 3px; background: rgba(0,0,0,.55); padding: 4px 10px 6px; border-radius: 10px; border: 2px solid rgba(192,96,255,.6); }
+#boss-name { font-size: 12px; font-weight: 900; letter-spacing: 1px; color: #f0b8ff; text-shadow: 0 1px 2px #000; }
+#boss-bar .segs { display: flex; gap: 2px; }
+#boss-bar .seg { width: 12px; height: 9px; border-radius: 2px; background: #c060ff; box-shadow: 0 0 4px rgba(192,96,255,.7); }
+#boss-bar .seg.p2 { background: #ff9f1c; box-shadow: 0 0 4px rgba(255,159,28,.7); }
+#boss-bar .seg.p3 { background: #ff3b4f; box-shadow: 0 0 4px rgba(255,59,79,.7); }
+#boss-bar .seg.lost { background: rgba(255,255,255,.12); box-shadow: none; }
+
 /* ---------- Comandi touch ---------- */
 #touch-layer { position: fixed; inset: 0; z-index: 10; touch-action: none; }
 #controls { position: fixed; inset: auto 0 0 0; z-index: 11; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-end;

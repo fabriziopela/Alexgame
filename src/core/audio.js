@@ -4,6 +4,11 @@
 const NOTE = (n) => 440 * Math.pow(2, (n - 69) / 12);
 
 const SONGS = {
+  boss: {
+    bpm: 150, wave: 'sawtooth', bassWave: 'square',
+    lead: [69, 0, 70, 69, 0, 73, 74, 0, 69, 0, 70, 69, 0, 65, 64, 0, 69, 0, 70, 69, 0, 73, 76, 0, 74, 0, 73, 70, 0, 69, 0, 0],
+    bass: [45, 45, 0, 45, 46, 0, 45, 0, 45, 45, 0, 45, 41, 0, 40, 0, 45, 45, 0, 45, 46, 0, 45, 0, 50, 0, 49, 0, 46, 0, 45, 0],
+  },
   outdoor: {
     bpm: 128, wave: 'square', bassWave: 'triangle',
     lead: [72, 0, 76, 79, 0, 76, 74, 0, 72, 0, 69, 72, 0, 74, 76, 0, 77, 0, 76, 74, 0, 72, 74, 0, 76, 0, 72, 69, 0, 67, 69, 0],
@@ -120,6 +125,18 @@ export class GameAudio {
       case 'dart': this.burst(0.08, { freq: 3000, q: 5, vol: 0.12 }); this.tone(900, 0.08, { type: 'square', slide: 0.6, vol: 0.06 }); break;
       case 'fire': this.burst(0.8, { freq: 350, q: 0.4, vol: 0.25 }); break;
       case 'projectileHit': this.burst(0.1, { freq: 1200, q: 1, vol: 0.12 }); break;
+      case 'cameraFocus': [0, 3, 7, 10, 14].forEach((n, i) => this.tone(NOTE(74 + n), 0.3, { type: 'sine', vol: 0.1, delay: i * 0.08 })); break;
+      case 'bossEmerge': this.burst(1.0, { freq: 90, q: 0.4, vol: 0.5 }); this.tone(50, 1.0, { type: 'sawtooth', slide: 2, vol: 0.3 }); break;
+      case 'potion': this.tone(700, 0.15, { type: 'sine', slide: 1.6, vol: 0.12 }); break;
+      case 'summon': this.tone(220, 0.6, { type: 'sawtooth', slide: 0.5, vol: 0.18 }); this.tone(233, 0.6, { type: 'sawtooth', slide: 0.5, vol: 0.12 }); break;
+      case 'sandWarn': this.burst(0.7, { freq: 2500, q: 0.6, vol: 0.08 }); break;
+      case 'sand': this.burst(0.5, { freq: 600, q: 0.5, vol: 0.35 }); break;
+      case 'bossHit': this.tone(520, 0.12, { type: 'square', slide: 0.6, vol: 0.2 }); this.burst(0.08, { freq: 2000, vol: 0.2 }); break;
+      case 'bossPhase': this.tone(330, 0.5, { type: 'sawtooth', slide: 1.5, vol: 0.2 }); break;
+      case 'bossDefeated': [12, 7, 3, 0, -5].forEach((n, i) => this.tone(NOTE(64 + n), 0.3, { type: 'sawtooth', delay: i * 0.12, vol: 0.18 })); break;
+      case 'beam': [0, 4, 7, 12, 16, 19].forEach((n, i) => this.tone(NOTE(72 + n), 0.6, { type: 'sine', delay: i * 0.15, vol: 0.12 })); break;
+      case 'gateOpen': this.tone(80, 0.6, { type: 'square', slide: 1.3, vol: 0.18 }); this.burst(0.5, { freq: 300, vol: 0.2 }); break;
+      case 'fragment': [0, 4, 7, 11, 14, 19, 24].forEach((n, i) => this.tone(NOTE(76 + n), 0.18, { type: 'triangle', delay: i * 0.06, vol: 0.2 })); break;
       default: break;
     }
   }
