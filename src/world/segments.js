@@ -291,7 +291,7 @@ export const SEGMENTS = {
     flatRun(ctx, 1);
     for (let y = g; y < grid.h; y++) grid.set(x1, y, y < g + 3 ? T.GATE : T.PYRAMID);
     flatRun(ctx, 2);
-    ctx.setBoss({ type: ctx.recipe.boss, wallX, x0, x1, gateX: x1, floor: g, ceil, entryX: x0 + 1, spawnX: x0 + 14, pedestalX: x1 - 3 });
+    ctx.setBoss({ type: ctx.recipe.boss, wallX, x0, x1, gateX: x1, floor: g, ceil, entryX: x0, spawnX: x0 + 14, pedestalX: x1 - 3 });
   },
   bonusNiche(ctx) {
     const x0 = ctx.x;

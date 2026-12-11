@@ -20,6 +20,29 @@ export function createBot() {
       const jump = () => { if (b.onGround || p.coyote > 0) { inp.jump = inp.jumpPressed = true; jumpHeld = true; } };
       const hit = () => { if (p.swing <= 0 && lastHit > 0.32) { inp.hit = inp.hitPressed = true; lastHit = 0; } };
 
+      // scontro con il boss: colpiscila quando è a terra, evita la sabbia, pulisci pozioni e mummie
+      const q = s.queen;
+      if (q && q.alive && (s.bossState === 'fight' || s.bossState === 'emerge')) {
+        inp.right = false; inp.left = false;
+        const face = (d) => { if (d > 0) inp.right = true; else inp.left = true; };
+        const dq = q.body.x - b.x;
+        if (q.state === 'ground') {
+          if (Math.abs(dq) > 1.1) face(dq);
+          else if (Math.sign(dq) !== p.facing) face(dq);
+          if (Math.abs(dq) < 1.7 && Math.sign(dq) === p.facing) hit();
+        }
+        for (const e of s.enemies) {
+          if (e.isBoss || !e.harmful()) continue;
+          const de = e.body.x - b.x;
+          if (Math.abs(de) < 1.8) { if (Math.sign(de) !== p.facing) face(de); else hit(); }
+        }
+        for (const pr of s.projectiles) {
+          if (pr.kind === 'sand' && Math.abs(pr.x - b.x) < 1.7) { inp.right = false; inp.left = false; face(pr.x > b.x ? -1 : 1); }
+          if (pr.kind === 'potion' && Math.abs(pr.x - b.x) < 1.6) hit();
+        }
+        return inp;
+      }
+
       // nemici davanti: fermati a distanza, colpisci quando sono a tiro, arretra se troppo vicini.
       // Se l'attesa dura troppo, avanza comunque (i nemici di pattuglia possono non avvicinarsi).
       let holding = false;
@@ -113,7 +136,7 @@ export function createBot() {
 }
 
 /** Esegue il bot su un livello (in Node). */
-export function runBot(level, Session, { maxTime = 130, dt = 1 / 60, hearts } = {}) {
+export function runBot(level, Session, { maxTime = 220, dt = 1 / 60, hearts } = {}) {
   const s = new Session(level);
   s.start();
   if (hearts) s.player.hearts = hearts;

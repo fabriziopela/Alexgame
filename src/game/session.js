@@ -8,15 +8,22 @@ import { Pickup } from './pickups.js';
 import { aabbOverlap, SPIKE_H } from './physics.js';
 import { BASE_FX } from './upgrades.js';
 import { createTrap, trapInRange } from './traps.js';
+import { SandQueen } from './boss.js';
 
 const PIT_Y = 1;
+const BOSS_FROZEN = new Set(['intro', 'waiting', 'emerge', 'fight', 'beam']);
 const SPIKE_CYCLE = 3.5;
 const SPIKE_UP = 2.0;
 
 export class Session {
-  constructor(level, fx = BASE_FX) {
+  constructor(level, fx = BASE_FX, { bossLooted = false } = {}) {
     this.level = level;
     this.fx = fx;
+    // scontro con il boss (livello 4): idle → intro → waiting → emerge → fight → beam → done
+    this.bossLooted = bossLooted;
+    this.bossState = level.boss ? 'idle' : null;
+    this.queen = null;
+    this.bossTimer = 0;
     this.recipe = level.recipe;
     this.grid = level.grid;
     this.player = new Player(level.spawn.x, level.spawn.y);
@@ -112,7 +119,8 @@ export class Session {
   update(dt, input) {
     if (this.status !== 'playing') return;
     this.elapsed += dt;
-    this.time = Math.max(0, this.time - dt);
+    // il timer resta fermo per tutto lo scontro con il boss
+    if (!BOSS_FROZEN.has(this.bossState)) this.time = Math.max(0, this.time - dt);
     const sec = Math.ceil(this.time);
     if (sec !== this.lastTick) {
       this.lastTick = sec;
@@ -127,6 +135,7 @@ export class Session {
     p.update(dt, input, this);
     if (hadStar && p.star <= 0) this.emit('starOff');
     this.cameraX = p.body.x;
+    if (this.bossState) this.updateBoss(dt);
 
     for (const e of this.enemies) e.update(dt, this);
     for (const bm of this.boomerangs) bm.update(dt, this);
@@ -134,7 +143,8 @@ export class Session {
     for (const pk of this.pickups) {
       pk.update(dt, this);
       if (pk.alive && pk.age > 0.25 && aabbOverlap(p.body, pk.body)) {
-        if (pk.kind === 'coin') this.collectCoin(pk);
+        if (pk.kind === 'fragment') this.collectFragment(pk);
+        else if (pk.kind === 'coin') this.collectCoin(pk);
         else this.applyPickup(pk);
       }
     }
@@ -144,7 +154,7 @@ export class Session {
     const hitBox = { x: p.body.x, y: p.body.y + 0.1, w: p.body.w * 0.8, h: p.body.h * 0.85 };
     for (const e of this.enemies) {
       if (!e.harmful() || !aabbOverlap(hitBox, e.body)) continue;
-      if (p.star > 0) { e.kill(this, true); this.scoreEnemy(e); }
+      if (p.star > 0) { if (!e.isBoss) { e.kill(this, true); this.scoreEnemy(e); } }
       else this.hurtPlayer(e.body.x);
     }
     // Trappole (solo vicino alla camera).
@@ -161,7 +171,11 @@ export class Session {
     // Proiettili.
     for (const pr of this.projectiles) {
       pr.update(dt, this);
-      if (pr.alive && aabbOverlap(hitBox, pr.box)) { pr.alive = false; this.hurtPlayer(pr.x); }
+      const box = pr.box;
+      if (pr.alive && box && aabbOverlap(hitBox, box)) {
+        if (pr.kind !== 'sand' && pr.kind !== 'cloud') pr.alive = false;
+        this.hurtPlayer(pr.x);
+      }
     }
     this.projectiles = this.projectiles.filter((pr) => pr.alive);
 
@@ -215,6 +229,60 @@ export class Session {
     this.emit('respawn', { x: b.x, y: b.y });
   }
 
+  collectFragment(pk) {
+    pk.alive = false;
+    this.coins += pk.value;
+    this.fragmentTaken = true;
+    this.emit('fragment', { value: pk.value, x: pk.body.x, y: pk.body.y });
+  }
+
+  /** Regia e regole dello scontro con il boss. */
+  updateBoss(dt) {
+    const b = this.level.boss, p = this.player;
+    if (this.bossState === 'idle') {
+      if (p.body.x < b.entryX) return;
+      this.damageScale = 0.5;
+      if (this.bossLooted) { this.bossState = 'waiting'; this.waitFromX = p.body.x; return; }
+      this.bossState = 'intro';
+      this.bossTimer = 1;
+      p.inputLock = 1;
+      p.body.vx = 0;
+      this.emit('cameraFocus', { x: b.pedestalX + 0.5, y: b.floor + 1, duration: 1 });
+    } else if (this.bossState === 'intro') {
+      this.bossTimer -= dt;
+      if (this.bossTimer <= 0) { this.bossState = 'waiting'; this.waitFromX = p.body.x; }
+    } else if (this.bossState === 'waiting') {
+      if (p.body.x >= this.waitFromX + 1) {
+        this.bossState = 'emerge';
+        this.queen = new SandQueen(b, this.recipe);
+        this.enemies.push(this.queen);
+        this.emit('bossEmerge', { x: b.spawnX + 0.5, y: b.floor });
+      }
+    } else if (this.bossState === 'emerge') {
+      if (this.queen.state !== 'emerge') this.bossState = 'fight';
+    } else if (this.bossState === 'fight') {
+      if (!this.queen.alive) {
+        this.bossState = 'beam';
+        this.bossTimer = 2;
+        for (const e of this.enemies) if (e.summoned && e.alive) e.kill(this, false);
+        this.emit('beam', { x: this.queen.body.x, y: this.queen.body.y });
+      }
+    } else if (this.bossState === 'beam') {
+      this.bossTimer -= dt;
+      if (this.bossTimer <= 0) {
+        this.bossState = 'done';
+        this.damageScale = 1;
+        for (let y = b.floor; y < b.floor + 3; y++) this.grid.set(b.gateX, y, T.AIR);
+        this.emit('gateOpen', { x: b.gateX, y: b.floor });
+        if (!this.bossLooted) {
+          const f = new Pickup('fragment', b.pedestalX + 0.5, b.floor + 1, 200);
+          f.ttl = Infinity;
+          this.pickups.push(f);
+        }
+      }
+    }
+  }
+
   collectCoin(pk) {
     pk.alive = false;
     this.coins += pk.value;
@@ -248,20 +316,22 @@ export class Session {
   smashProjectiles(box) {
     for (const tr of this.traps) for (const hb of tr.hittable()) if (aabbOverlap(box, hb)) tr.smash(this, hb);
     for (const pr of this.projectiles) {
+      if (pr.smashable === false || !pr.box) continue;
       if (pr.alive && aabbOverlap(box, pr.box)) { pr.alive = false; this.emit('projectileHit', { x: pr.x, y: pr.y, kind: pr.kind }); }
     }
   }
 
   damageEnemy(e, dir) {
     if (e.canBeHit && !e.canBeHit()) return;
-    if (this.fx.oneHitKill && e.alive) e.hp = Math.min(e.hp, 1);
+    // il piccone leggendario non vale contro il boss: toglie un solo colpo
+    if (this.fx.oneHitKill && e.alive && !e.isBoss) e.hp = Math.min(e.hp, 1);
     e.damage(this, dir);
     if (!e.alive) this.scoreEnemy(e);
   }
 
   scoreEnemy(e) {
     this.stats.enemies++;
-    this.score += e.type === 'mummy' ? SCORE.MUMMY : SCORE.ZOMBIE;
+    this.score += e.isBoss ? 1000 : e.type === 'mummy' ? SCORE.MUMMY : SCORE.ZOMBIE;
   }
 
   applyPickup(pk) {

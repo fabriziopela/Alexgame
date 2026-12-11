@@ -14,6 +14,7 @@ const FILES = [
   './src/core/rng.js',
   './src/core/save.js',
   './src/game/boomerang.js',
+  './src/game/boss.js',
   './src/game/bot.js',
   './src/game/economy.js',
   './src/game/enemies.js',
