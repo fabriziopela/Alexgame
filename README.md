@@ -1,6 +1,6 @@
 # Alex the Miner
 
-Platform 3D a blocchi a scorrimento orizzontale, pensato per smartphone tenuti in orizzontale e giocabile dal browser. Questa è una **beta (0.10.0)**.
+Platform 3D a blocchi a scorrimento orizzontale, pensato per smartphone tenuti in orizzontale e giocabile dal browser. Questa è una **beta (0.11.0)**.
 
 Alex è un minatore armato di piccone. Deve attraversare 10 livelli tra foreste, deserti e miniere entro 2 minuti per livello. Lungo il percorso evita buche, lava e spuntoni e affronta zombie e mummie.
 
@@ -54,7 +54,7 @@ Ogni trappola toglie un cuore e avvisa prima di colpire. L'invincibilità proteg
 
 ## Negozio
 
-Dalla schermata iniziale → **NEGOZIO**. Ogni potenziamento ha 3 livelli da comprare in ordine. Si compra con due tocchi: COMPRA e poi CONFERMA.
+Dalla schermata iniziale → **NEGOZIO**. Piccone, Invincibilità e Piccone-boomerang hanno 3 livelli, Guadagno ne ha 5; si comprano in ordine. Si compra con due tocchi: COMPRA e poi CONFERMA.
 
 | | Livello 1 | Livello 2 | Livello 3 |
 |---|---|---|---|
@@ -62,7 +62,14 @@ Dalla schermata iniziale → **NEGOZIO**. Ogni potenziamento ha 3 livelli da com
 | **Invincibilità** | 30 — durata 10 s | 300 — durata 15 s | 500 — distrugge i blocchi che ostacolano Alex |
 | **Piccone-boomerang** | 50 — gittata +50% | 200 — due picconi per lancio | 300 — ritorno più veloce |
 
-Una partita completa ai 10 livelli frutta circa 400 monete (circa 150 dal punteggio e circa 250 nascoste). Per comprare tutto (2.130 monete) servono quindi circa 5–6 partite complete.
+Il potenziamento **Guadagno** ha 5 livelli e aumenta tutte le monete accreditate a fine tentativo (blocchi + punteggio, arrotondate per difetto):
+
+| Livello | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Aumento | +10% | +20% | +35% | +50% | +75% |
+| Costo | 40 | 120 | 300 | 600 | 1.000 |
+
+Una partita completa ai 10 livelli frutta circa 390 monete senza Guadagno (circa 140 dal punteggio e circa 250 nascoste), fino a circa 680 con Guadagno al massimo. Per comprare tutto (4.190 monete) servono circa 8–9 partite complete.
 
 ## I 10 livelli
 
