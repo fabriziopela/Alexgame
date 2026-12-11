@@ -35,6 +35,7 @@ function buildOnce(recipe, seed) {
     addTrap(def) { level.traps.push(def); },
     addEnemyOfType(type, x, y) { level.enemies.push({ type, x, y: spawnY(type, Math.floor(x), y) }); },
     setMine(m) { level.mine = m; },
+    setBoss(b) { level.boss = b; },
     addBonus(x, y, loot) {
       grid.set(x, y, T.BONUS);
       level.bonusLoot.set(`${x},${y}`, loot || rng.weighted(recipe.powerTable));
@@ -64,6 +65,8 @@ function buildOnce(recipe, seed) {
     if (required.length && ctx.x >= forceAt[0]) { name = required.shift(); forceAt.shift(); }
     // livello con miniera: la fossa obbligata a metà percorso ha la precedenza
     if (!mineDone && ctx.x >= recipe.length * 0.45) { if (name !== 'mineDescent') required.unshift(name), forceAt.unshift(ctx.x); name = 'mineDescent'; mineDone = true; }
+    // livello con boss: la sala della piramide è l'ultimo tratto prima dell'uscita
+    if (recipe.boss && ctx.x >= recipe.length - END_COLS - 16 - 34) { SEGMENTS.pyramidArena(ctx); break; }
     const before = ctx.x;
     SEGMENTS[name](ctx);
     if (name === 'flat' || ctx.x - before > 0) last = name;
@@ -112,7 +115,9 @@ function placeCoins(level, seed) {
   const { grid, colGround } = level;
   const loot = new Map();
   const walls = [], crates = [], faces = [];
+  const inBoss = (x) => level.boss && x >= level.boss.wallX - 1 && x <= level.boss.gateX + 1;
   for (let x = START_COLS; x < grid.w - END_COLS; x++) {
+    if (inBoss(x)) continue;
     const g = colGround[x];
     for (let y = 1; y < grid.h; y++) {
       const id = grid.get(x, y);
@@ -148,7 +153,7 @@ function placeCoins(level, seed) {
     const spots = [];
     for (let x = START_COLS + 2; x < grid.w - END_COLS - 2; x++) {
       const g = colGround[x];
-      if (g < 1 || colGround[x - 1] !== g || colGround[x + 1] !== g) continue;
+      if (g < 1 || colGround[x - 1] !== g || colGround[x + 1] !== g || inBoss(x)) continue;
       if (grid.get(x, g) !== T.AIR || grid.get(x, g + 1) !== T.AIR || grid.get(x, g + 2) !== T.AIR) continue;
       if (TILE_INFO[grid.get(x, g - 1)].hazard || level.traps.some((t) => Math.abs(t.x - x) < 4)) continue;
       if (level.enemies.some((e) => Math.abs(e.x - x) < 2)) continue;

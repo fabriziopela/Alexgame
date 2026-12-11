@@ -272,6 +272,27 @@ export const SEGMENTS = {
     for (let x = x0 + 2; x < x1 - 2; x++) if (!outcrops.some(([ox]) => ox === x)) goldSpots.push([x, TOP]);
     ctx.setMine({ x0, x1, floor: FLOOR, top: TOP, shaftX, surface, goldSpots });
   },
+  /** Livello 4: sala della piramide con il boss, chiusa da un cancello verso l'uscita. */
+  pyramidArena(ctx) {
+    const { grid } = ctx;
+    flatRun(ctx, 4); // spianata davanti alla piramide
+    const g = ctx.groundY;
+    const ceil = g + 8;
+    const wallX = ctx.x;
+    flatRun(ctx, 1);
+    for (let y = g + 3; y < grid.h; y++) grid.set(wallX, y, T.PYRAMID); // porta alta 3
+    const x0 = ctx.x;
+    for (let i = 0; i < 24; i++) {
+      const x = ctx.x;
+      flatRun(ctx, 1);
+      for (let y = ceil; y < grid.h; y++) grid.set(x, y, T.PYRAMID);
+    }
+    const x1 = ctx.x;
+    flatRun(ctx, 1);
+    for (let y = g; y < grid.h; y++) grid.set(x1, y, y < g + 3 ? T.GATE : T.PYRAMID);
+    flatRun(ctx, 2);
+    ctx.setBoss({ type: ctx.recipe.boss, wallX, x0, x1, gateX: x1, floor: g, ceil, entryX: x0 + 1, spawnX: x0 + 14, pedestalX: x1 - 3 });
+  },
   bonusNiche(ctx) {
     const x0 = ctx.x;
     flatRun(ctx, 5);

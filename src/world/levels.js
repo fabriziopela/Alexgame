@@ -30,7 +30,7 @@ export const LEVELS = [
     weights: { flat: 3, stepUp: 2, stepDown: 2, gap: 2, lavaGap: 1, digWall: 3, lowTunnel: 2, enemyGroup: 2, bonusNiche: 2 },
   },
   {
-    ...base, id: 4, hint: 'Arrivano le mummie! Quando gli occhi si illuminano stanno per caricare.', name: 'Il Deserto', theme: 'desert', indoor: false, seed: 4404,
+    ...base, id: 4, boss: 'sandQueen', hint: 'Arrivano le mummie! Quando gli occhi si illuminano stanno per caricare.', name: 'Il Deserto', theme: 'desert', indoor: false, seed: 4404,
     length: 463, maxGap: 3, enemyRate: 0.36, enemyMix: { zombie: 0.25, mummy: 0.55, scorpion: 0.2 }, enemySpeed: 1.95,
     bonusRate: 0.3,
     weights: { flat: 3, stepUp: 2, stepDown: 2, gap: 3, floating: 1, digWall: 2, enemyGroup: 2, bonusNiche: 2 },

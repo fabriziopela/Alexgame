@@ -33,7 +33,9 @@ function makeView(grid, colGround) {
     w: grid.w, h: grid.h,
     get: (x, y) => grid.get(x, y),
     isSolid(x, y) {
-      const info = TILE_INFO[grid.get(x, y)];
+      const id = grid.get(x, y);
+      if (id === T.GATE) return false; // il cancello si apre a fine scontro
+      const info = TILE_INFO[id];
       if (!info.solid) return false;
       if (info.breakable && x >= 0 && x < grid.w && colGround[x] >= 0 && y >= colGround[x]) return false;
       return true;

@@ -2,7 +2,7 @@
 export const T = Object.freeze({
   AIR: 0, GRASS: 1, DIRT: 2, SAND: 3, SANDSTONE: 4, STONE: 5, DARKSTONE: 6,
   WOOD: 7, LEAVES: 8, CRATE: 9, BONUS: 10, BEDROCK: 11, LAVA: 12, SPIKES: 13,
-  SPIKES_RETRACT: 14, EXIT: 15, BRICK: 16, PLATFORM: 17, GOLD: 18,
+  SPIKES_RETRACT: 14, EXIT: 15, BRICK: 16, PLATFORM: 17, GOLD: 18, GATE: 19, PYRAMID: 20,
 });
 
 const def = (name, o = {}) => ({
@@ -31,4 +31,7 @@ TILE_INFO[T.BRICK] = def('brick', { solid: true, breakable: true, hp: 2 });
 TILE_INFO[T.PLATFORM] = def('platform', { solid: true });
 // venatura d'oro: contiene 3-5 monete
 TILE_INFO[T.GOLD] = def('gold', { solid: true, breakable: true, hp: 2 });
+// piramide: pareti e soffitto indistruttibili; cancello che si apre a fine scontro
+TILE_INFO[T.GATE] = def('gate', { solid: true });
+TILE_INFO[T.PYRAMID] = def('pyramid', { solid: true });
 Object.freeze(TILE_INFO);
