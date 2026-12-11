@@ -115,7 +115,8 @@ export class Player {
     const cols = fx.reach === 2 ? [col, col + this.facing] : [col];
     const fy = Math.floor(b.y + 1e-6);
     const cells = cols.flatMap((c) => [[c, fy], [c, fy + 1], [c, fy + 2]]);
-    if (!b.onGround) cells.push([Math.floor(b.x), Math.floor(b.y + b.h + 0.1)]);
+    // in aria colpisce anche il blocco sopra la testa (con un po' di margine sopra il capo)
+    if (!b.onGround) cells.push([Math.floor(b.x), Math.floor(b.y + b.h + 0.4)]);
     for (const [x, y] of cells) {
       const dmg = fx.oneHitStone && TILE_INFO[grid.get(x, y)].hp === 2 ? 2 : 1;
       const r = grid.hit(x, y, dmg);

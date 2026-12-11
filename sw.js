@@ -41,6 +41,7 @@ const FILES = [
   './src/world/levels.js',
   './src/world/segments.js',
   './src/world/tiles.js',
+  './src/world/treasure.js',
   './src/world/validator.js',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',

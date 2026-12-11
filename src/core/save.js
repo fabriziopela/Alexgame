@@ -1,7 +1,7 @@
 // Salvataggi sul dispositivo. Ogni accesso è protetto: senza storage il gioco funziona.
 export const SAVE_KEY = 'alex-the-miner/save/v1';
 const LEVEL_COUNT = 10;
-const defaults = () => ({ unlocked: 1, best: {}, audio: true, coins: 0, upgrades: { pickaxe: 0, star: 0, boomerang: 0, income: 0 } });
+const defaults = () => ({ unlocked: 1, best: {}, audio: true, coins: 0, upgrades: { pickaxe: 0, star: 0, boomerang: 0, income: 0 }, treasures: [] });
 const MAX_UPGRADE = { pickaxe: 3, star: 3, boomerang: 3, income: 5 };
 
 function defaultStorage() {
@@ -18,6 +18,9 @@ export function loadSave(storage = defaultStorage()) {
     if (Number.isInteger(d.unlocked)) out.unlocked = Math.max(1, Math.min(LEVEL_COUNT, d.unlocked));
     if (typeof d.audio === 'boolean') out.audio = d.audio;
     if (Number.isFinite(d.coins)) out.coins = Math.max(0, Math.floor(d.coins));
+    if (Array.isArray(d.treasures)) {
+      out.treasures = [...new Set(d.treasures.filter((v) => Number.isInteger(v) && v >= 1 && v <= LEVEL_COUNT))];
+    }
     if (d.upgrades && typeof d.upgrades === 'object') {
       for (const k of Object.keys(out.upgrades)) {
         const v = d.upgrades[k];
@@ -55,4 +58,10 @@ export function recordResult(save, id, time, score) {
 export function creditCoins(save, n) {
   const v = Math.floor(n);
   if (v > 0) save.coins += v;
+}
+
+/** Segna che il tesoro del livello è stato chiuso (prima vittoria). */
+export function markTreasure(save, levelId) {
+  if (!save.treasures) save.treasures = [];
+  if (!save.treasures.includes(levelId)) save.treasures.push(levelId);
 }

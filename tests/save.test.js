@@ -6,7 +6,7 @@ const mem = (init = {}) => {
   const d = { ...init };
   return { getItem: (k) => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = String(v); }, data: d };
 };
-const DEF = { unlocked: 1, best: {}, audio: true, coins: 0, upgrades: { pickaxe: 0, star: 0, boomerang: 0, income: 0 } };
+const DEF = { unlocked: 1, best: {}, audio: true, coins: 0, upgrades: { pickaxe: 0, star: 0, boomerang: 0, income: 0 }, treasures: [] };
 const throwing = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
 
 test('defaults when empty', () => {
@@ -78,4 +78,18 @@ test('clamps income to 0-5', () => {
   assert.equal(a.upgrades.income, 5);
   const b = loadSave(mem({ [SAVE_KEY]: JSON.stringify({ unlocked: 1, upgrades: { pickaxe: 1 } }) }));
   assert.equal(b.upgrades.income, 0);
+});
+
+test('old saves have no treasures', () => {
+  const s = loadSave(mem({ [SAVE_KEY]: JSON.stringify({ unlocked: 5, coins: 30 }) }));
+  assert.deepEqual(s.treasures, []);
+});
+
+test('treasures round trip and clamp', () => {
+  const st = mem({ [SAVE_KEY]: JSON.stringify({ unlocked: 5, treasures: [3, 3, 'x', 99, -1, 2.5] }) });
+  const s = loadSave(st);
+  assert.deepEqual(s.treasures, [3]);
+  s.treasures.push(7);
+  saveProgress(s, st);
+  assert.deepEqual(loadSave(st).treasures, [3, 7]);
 });

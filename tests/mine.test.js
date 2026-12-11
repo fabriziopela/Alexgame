@@ -93,3 +93,86 @@ test('respawn inside the mine stays in the mine', () => {
   s.respawn();
   assert.ok(s.player.body.y < 3 && s.player.body.x > m.shaftX, `respawn at ${s.player.body.x},${s.player.body.y}`);
 });
+
+import { placeMineTreasure, shouldPlaceTreasure } from '../src/world/treasure.js';
+import { createRng } from '../src/core/rng.js';
+import { T } from '../src/world/tiles.js';
+import { markTreasure } from '../src/core/save.js';
+
+const fresh3 = () => generateLevel(LEVELS[2]);
+
+test('ten gold blocks worth 3-5', () => {
+  const lv = fresh3();
+  const before = lv.coinLoot.size;
+  const placed = placeMineTreasure(lv, createRng(1));
+  assert.equal(placed.length, 10);
+  for (const [x, y, coins] of placed) {
+    assert.equal(lv.grid.get(x, y), T.GOLD);
+    assert.equal(lv.coinLoot.get(`${x},${y}`), coins);
+    assert.ok(coins >= 3 && coins <= 5);
+  }
+  assert.equal(lv.coinLoot.size, before + 10);
+});
+
+test('different seeds give different spots', () => {
+  const a = placeMineTreasure(fresh3(), createRng(1)).map(([x, y]) => `${x},${y}`).sort().join(' ');
+  const b = placeMineTreasure(fresh3(), createRng(2)).map(([x, y]) => `${x},${y}`).sort().join(' ');
+  assert.notEqual(a, b);
+});
+
+test('gold never blocks the path and is reachable', () => {
+  for (let seed = 1; seed <= 15; seed++) {
+    const lv = fresh3();
+    const placed = placeMineTreasure(lv, createRng(seed));
+    assert.equal(validateLevel(lv).ok, true, `seed ${seed}`);
+    for (const [x, y] of placed) {
+      const onOutcrop = y === lv.mine.floor, onCeiling = y === lv.mine.top;
+      assert.ok(onOutcrop || onCeiling, `gold at ${x},${y}`);
+      assert.ok(x >= lv.mine.x0 && x < lv.mine.x1);
+    }
+  }
+});
+
+test('ceiling gold can be broken with a jump and a swing', () => {
+  const lv = fresh3();
+  lv.enemies.length = 0;
+  const m = lv.mine;
+  const x = m.x0 + 3;
+  lv.grid.set(x, m.top, T.GOLD);
+  lv.coinLoot.set(`${x},${m.top}`, 4);
+  const s = new Session(lv); s.start();
+  const b = s.player.body;
+  b.x = x + 0.5; b.y = m.floor; b.vx = 0; b.vy = 0;
+  for (let t = 0; t < 0.2; t += DT) s.update(DT, inp());
+  s.update(DT, inp({ jump: true, jumpPressed: true }));
+  let swung = false;
+  for (let t = 0; t < 1; t += DT) {
+    const atApex = !swung && b.vy <= 0.5;
+    s.update(DT, inp({ jump: true, hit: atApex, hitPressed: atApex }));
+    if (atApex) swung = true;
+  }
+  for (let t = 0; t < 0.5; t += DT) s.update(DT, inp());
+  s.update(DT, inp({ jump: true, jumpPressed: true }));
+  swung = false;
+  for (let t = 0; t < 1; t += DT) {
+    const atApex = !swung && b.vy <= 0.5;
+    s.update(DT, inp({ jump: true, hit: atApex, hitPressed: atApex }));
+    if (atApex) swung = true;
+  }
+  assert.equal(lv.grid.get(x, m.top), T.AIR, 'gold (2 hits) broken by two jump-swings');
+});
+
+test('treasure is placed until level 3 is completed once', () => {
+  const save = { treasures: [] };
+  const lv = fresh3();
+  assert.equal(shouldPlaceTreasure(save, lv), true);
+  assert.equal(shouldPlaceTreasure(save, generateLevel(LEVELS[0])), false);
+  markTreasure(save, 3);
+  assert.equal(shouldPlaceTreasure(save, lv), false);
+});
+
+test('losing keeps the treasure available', () => {
+  const save = { treasures: [] };
+  // una sconfitta non segna il tesoro: solo markTreasure (chiamato alla vittoria) lo fa
+  assert.equal(shouldPlaceTreasure(save, fresh3()), true);
+});

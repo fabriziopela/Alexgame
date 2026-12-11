@@ -10,7 +10,9 @@ import { Renderer } from './render/scene.js';
 import { THEMES } from './render/themes.js';
 import { Input } from './core/input.js';
 import { GameAudio } from './core/audio.js';
-import { loadSave, saveProgress, recordResult } from './core/save.js';
+import { loadSave, saveProgress, recordResult, markTreasure } from './core/save.js';
+import { placeMineTreasure, shouldPlaceTreasure } from './world/treasure.js';
+import { createRng } from './core/rng.js';
 import { Hud } from './ui/hud.js';
 import { Screens } from './ui/screens.js';
 import { TouchControls } from './ui/touch-controls.js';
@@ -159,7 +161,10 @@ class App {
     this.bankCurrent();
     this.levelId = Math.max(1, Math.min(LEVELS.length, id));
     const recipe = LEVELS[this.levelId - 1];
-    this.session = new Session(generateLevel(recipe), upgradeEffects(this.save.upgrades));
+    const level = generateLevel(recipe);
+    // tesoro della miniera: posizioni nuove a ogni partita, finché il livello non è completato
+    if (shouldPlaceTreasure(this.save, level)) placeMineTreasure(level, createRng((Date.now() ^ (Math.random() * 1e9)) >>> 0));
+    this.session = new Session(level, upgradeEffects(this.save.upgrades));
     this.renderer.start(this.session);
     this.hud.reset();
     this.hud.update(this.session, 0);
@@ -215,6 +220,7 @@ class App {
     this.audio.music(null);
     let record = false;
     if (won) record = recordResult(this.save, s.recipe.id, s.recipe.time - s.time, s.score).newRecord;
+    if (won && s.level.mine) markTreasure(this.save, s.recipe.id);
     const bank = this.bankCurrent() || { fromBlocks: 0, fromScore: 0, bonus: 0, total: 0 };
     saveProgress(this.save);
     setTimeout(() => {
