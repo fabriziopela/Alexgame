@@ -1,4 +1,4 @@
-// Schermata negozio: tre schede, acquisto in due tocchi (Compra → Conferma).
+// Schermata negozio: una scheda per potenziamento, acquisto in due tocchi (Compra → Conferma).
 import { UPGRADES, UPGRADE_KEYS, MAX_LEVEL, nextCost, buyUpgrade } from '../game/upgrades.js';
 
 const NAMES = { pickaxe: 'Piccone', star: 'Invincibilità', boomerang: 'Piccone-boomerang', income: 'Guadagno' };
@@ -6,6 +6,8 @@ const ICONS = { pickaxe: '⛏', star: '★', boomerang: '↺', income: '%' };
 const CONFIRM_MS = 3000;
 const LOCK_MS = 450;
 const coin = '<span class="coin-ico"></span>';
+/** Pulsante su due righe (azione sopra, prezzo sotto): entra anche nelle schede strette. */
+const label = (action, cost) => `<span class="btn-act">${action}</span><span class="btn-price">${coin} ${cost}</span>`;
 
 export class Shop {
   /** @param {(save:object, key:string) => void} onBought chiamato dopo un acquisto riuscito */
@@ -57,8 +59,8 @@ export class Shop {
       else if (s.coins < cost) {
         button = `<button class="btn" data-buy="${key}" disabled>${coin} ${cost}</button>`;
         missing = `Ti mancano ${cost - s.coins} monete`;
-      } else if (this.pending === key) button = `<button class="btn confirm" data-buy="${key}">CONFERMA ${coin} ${cost}</button>`;
-      else button = `<button class="btn primary" data-buy="${key}">COMPRA ${coin} ${cost}</button>`;
+      } else if (this.pending === key) button = `<button class="btn confirm" data-buy="${key}">${label('CONFERMA', cost)}</button>`;
+      else button = `<button class="btn primary" data-buy="${key}">${label('COMPRA', cost)}</button>`;
       return `<div class="shop-card${boughtKey === key ? ' bought' : ''}" data-key="${key}">
         <div class="shop-icon" aria-hidden="true">${ICONS[key]}</div>
         <h3>${NAMES[key]}</h3>

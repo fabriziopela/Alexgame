@@ -127,6 +127,24 @@ await withSave({ unlocked: 1, best: {}, audio: false, coins: 0, upgrades: { pick
   const clipped = await p.$$eval('.shop-card', (cards) => cards.some((c) => { const r = c.getBoundingClientRect(); return r.right > window.innerWidth + 1 || r.left < -1 || r.bottom > window.innerHeight + 1; }));
   assert.equal(clipped, false, 'shop cards fit the narrow screen without scrolling');
 });
+// le scritte dei pulsanti non escono dal bordo, anche con prezzi a 4 cifre e in conferma
+for (const vp of [{ width: 667, height: 375 }, { width: 568, height: 320 }]) {
+  const c = await browser.newContext({ viewport: vp, hasTouch: true, isMobile: true });
+  await c.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify({ unlocked: 1, best: {}, audio: false, coins: 5000, upgrades: { pickaxe: 2, star: 2, boomerang: 1, income: 4 } })]);
+  const p = await c.newPage();
+  await p.goto(base);
+  await p.waitForFunction(() => document.querySelector('#screen-title.show'));
+  await p.tap('#btn-shop');
+  await p.waitForFunction(() => document.querySelector('#screen-shop.show'));
+  const overflow = () => p.$$eval('.shop-card .btn', (bs) => bs.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent.trim()));
+  assert.deepEqual(await overflow(), [], `buttons overflow at ${vp.width}x${vp.height}`);
+  await p.tap('[data-buy="income"]');
+  assert.match(await p.textContent('[data-buy="income"]'), /CONFERMA/);
+  assert.deepEqual(await overflow(), [], `confirm button overflows at ${vp.width}x${vp.height}`);
+  if (out) await p.screenshot({ path: `${out}/shop-5-${vp.width}.png` });
+  await c.close();
+}
+
 await withSave({ unlocked: 1, best: {}, audio: false, coins: 0, upgrades: { pickaxe: 0, star: 0, boomerang: 0, income: 3 } }, async (p) => {
   await p.goto(`${base}?level=1&autostart=1`);
   await p.waitForFunction(() => window.__game?.state === 'playing');
