@@ -1,8 +1,8 @@
 // Salvataggi sul dispositivo. Ogni accesso è protetto: senza storage il gioco funziona.
 export const SAVE_KEY = 'alex-the-miner/save/v1';
 const LEVEL_COUNT = 10;
-const defaults = () => ({ unlocked: 1, best: {}, audio: true, coins: 0, upgrades: { pickaxe: 0, star: 0, boomerang: 0 } });
-const MAX_UPGRADE = 3;
+const defaults = () => ({ unlocked: 1, best: {}, audio: true, coins: 0, upgrades: { pickaxe: 0, star: 0, boomerang: 0, income: 0 } });
+const MAX_UPGRADE = { pickaxe: 3, star: 3, boomerang: 3, income: 5 };
 
 function defaultStorage() {
   try { return globalThis.localStorage; } catch { return undefined; }
@@ -21,7 +21,7 @@ export function loadSave(storage = defaultStorage()) {
     if (d.upgrades && typeof d.upgrades === 'object') {
       for (const k of Object.keys(out.upgrades)) {
         const v = d.upgrades[k];
-        if (Number.isFinite(v)) out.upgrades[k] = Math.max(0, Math.min(MAX_UPGRADE, Math.floor(v)));
+        if (Number.isFinite(v)) out.upgrades[k] = Math.max(0, Math.min(MAX_UPGRADE[k], Math.floor(v)));
       }
     }
     if (d.best && typeof d.best === 'object' && !Array.isArray(d.best)) {

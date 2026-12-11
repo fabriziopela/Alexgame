@@ -6,7 +6,7 @@ const mem = (init = {}) => {
   const d = { ...init };
   return { getItem: (k) => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = String(v); }, data: d };
 };
-const DEF = { unlocked: 1, best: {}, audio: true, coins: 0, upgrades: { pickaxe: 0, star: 0, boomerang: 0 } };
+const DEF = { unlocked: 1, best: {}, audio: true, coins: 0, upgrades: { pickaxe: 0, star: 0, boomerang: 0, income: 0 } };
 const throwing = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
 
 test('defaults when empty', () => {
@@ -47,13 +47,13 @@ test('loads a 0.9 save', () => {
   const s = loadSave(mem({ [SAVE_KEY]: JSON.stringify({ unlocked: 4, best: {}, audio: true }) }));
   assert.equal(s.unlocked, 4);
   assert.equal(s.coins, 0);
-  assert.deepEqual(s.upgrades, { pickaxe: 0, star: 0, boomerang: 0 });
+  assert.deepEqual(s.upgrades, { pickaxe: 0, star: 0, boomerang: 0, income: 0 });
 });
 
 test('clamps bad coins/upgrades', () => {
   const s = loadSave(mem({ [SAVE_KEY]: JSON.stringify({ unlocked: 2, coins: -5, upgrades: { pickaxe: 9, star: 'x', boomerang: 2 } }) }));
   assert.equal(s.coins, 0);
-  assert.deepEqual(s.upgrades, { pickaxe: 3, star: 0, boomerang: 2 });
+  assert.deepEqual(s.upgrades, { pickaxe: 3, star: 0, boomerang: 2, income: 0 });
 });
 
 test('coins and upgrades round trip', () => {
@@ -71,4 +71,11 @@ test('creditCoins adds whole coins and ignores negatives', () => {
   creditCoins(s, 12.7);
   creditCoins(s, -4);
   assert.equal(s.coins, 12);
+});
+
+test('clamps income to 0-5', () => {
+  const a = loadSave(mem({ [SAVE_KEY]: JSON.stringify({ unlocked: 1, coins: 5, upgrades: { pickaxe: 1, income: 9 } }) }));
+  assert.equal(a.upgrades.income, 5);
+  const b = loadSave(mem({ [SAVE_KEY]: JSON.stringify({ unlocked: 1, upgrades: { pickaxe: 1 } }) }));
+  assert.equal(b.upgrades.income, 0);
 });

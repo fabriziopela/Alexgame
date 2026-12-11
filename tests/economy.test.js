@@ -70,12 +70,12 @@ test('coinsFromScore', () => {
   assert.equal(coinsFromScore(0), 0);
 });
 
-const save = () => ({ coins: 10, upgrades: { pickaxe: 0, star: 0, boomerang: 0 } });
+const save = (income = 0) => ({ coins: 10, upgrades: { pickaxe: 0, star: 0, boomerang: 0, income } });
 
 test('bankAttempt credits blocks + score coins', () => {
   const s = coinSession(); s.coins = 7; s.score = 1250;
   const sv = save();
-  assert.deepEqual(bankAttempt(sv, s), { fromBlocks: 7, fromScore: 6, total: 13 });
+  assert.deepEqual(bankAttempt(sv, s), { fromBlocks: 7, fromScore: 6, bonus: 0, total: 13 });
   assert.equal(sv.coins, 23);
 });
 
@@ -83,7 +83,7 @@ test('bankAttempt is idempotent', () => {
   const s = coinSession(); s.coins = 3; s.score = 400;
   const sv = save();
   bankAttempt(sv, s);
-  assert.deepEqual(bankAttempt(sv, s), { fromBlocks: 0, fromScore: 0, total: 0 });
+  assert.deepEqual(bankAttempt(sv, s), { fromBlocks: 0, fromScore: 0, bonus: 0, total: 0 });
   assert.equal(sv.coins, 15);
 });
 
@@ -92,4 +92,25 @@ test('lost attempt still banks', () => {
   s.lose('time');
   const sv = save();
   assert.equal(bankAttempt(sv, s).total, 5);
+});
+
+test('bankAttempt applies income bonus', () => {
+  const s = coinSession(); s.coins = 22; s.score = 1650;
+  const sv = save(3);
+  assert.deepEqual(bankAttempt(sv, s), { fromBlocks: 22, fromScore: 8, bonus: 10, total: 40 });
+  assert.equal(sv.coins, 50);
+});
+
+test('bonus rounds down', () => {
+  const s = coinSession(); s.coins = 1; s.score = 0;
+  const sv = save(5);
+  assert.deepEqual(bankAttempt(sv, s), { fromBlocks: 1, fromScore: 0, bonus: 0, total: 1 });
+});
+
+test('bankAttempt with bonus is idempotent', () => {
+  const s = coinSession(); s.coins = 10; s.score = 0;
+  const sv = save(5);
+  assert.equal(bankAttempt(sv, s).total, 17);
+  assert.equal(bankAttempt(sv, s).total, 0);
+  assert.equal(sv.coins, 27);
 });

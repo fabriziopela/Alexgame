@@ -1,7 +1,7 @@
 // Negozio: tabella dei potenziamenti (prezzi ed effetti) e acquisti.
 // Valori decisi dal committente; modificabili solo qui.
 
-export const UPGRADE_KEYS = ['pickaxe', 'star', 'boomerang'];
+export const UPGRADE_KEYS = ['pickaxe', 'star', 'boomerang', 'income'];
 
 export const UPGRADES = {
   pickaxe: [
@@ -19,7 +19,16 @@ export const UPGRADES = {
     { cost: 200, title: 'Doppio piccone', desc: 'A ogni lancio partono due picconi.' },
     { cost: 300, title: 'Ritorno rapido', desc: 'Il piccone torna più velocemente.' },
   ],
+  income: [10, 20, 35, 50, 75].map((pct, i) => ({
+    cost: [40, 120, 300, 600, 1000][i],
+    pct,
+    title: `Guadagno +${pct}%`,
+    desc: `+${pct}% di monete a ogni livello giocato.`,
+  })),
 };
+
+/** Livello massimo di ogni potenziamento. */
+export const MAX_LEVEL = Object.fromEntries(Object.entries(UPGRADES).map(([k, v]) => [k, v.length]));
 
 /** Prezzo del prossimo livello, o null se al massimo. */
 export function nextCost(upgrades, key) {
@@ -39,7 +48,7 @@ export function buyUpgrade(save, key) {
 
 /** Effetti in partita dei livelli acquistati. */
 export function upgradeEffects(u) {
-  const p = u.pickaxe || 0, s = u.star || 0, b = u.boomerang || 0;
+  const p = u.pickaxe || 0, s = u.star || 0, b = u.boomerang || 0, inc = u.income || 0;
   return {
     oneHitStone: p >= 1,
     reach: p >= 2 ? 2 : 1,
@@ -49,7 +58,8 @@ export function upgradeEffects(u) {
     boomerangRange: b >= 1 ? 10.5 : 7,
     boomerangDouble: b >= 2,
     boomerangReturn: b >= 3 ? 1.6 : 1,
+    incomeBonus: inc > 0 ? UPGRADES.income[inc - 1].pct / 100 : 0,
   };
 }
 
-export const BASE_FX = Object.freeze(upgradeEffects({ pickaxe: 0, star: 0, boomerang: 0 }));
+export const BASE_FX = Object.freeze(upgradeEffects({ pickaxe: 0, star: 0, boomerang: 0, income: 0 }));
