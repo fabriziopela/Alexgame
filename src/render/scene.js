@@ -276,6 +276,16 @@ export class Renderer {
         if (rng.chance(0.65)) this.lanterns.push({ x: x + 0.5, y: ceil - (pillars ? 1.2 : 0.9), z: z + 0.25 });
       }
     }
+    // miniera sotterranea: lanterne appese al soffitto e travi di sostegno
+    if (level.mine) {
+      const m = level.mine;
+      for (let x = m.x0 + 2; x < m.x1 - 1; x += 6) {
+        this.lanterns.push({ x: x + 0.5, y: m.top - 0.75, z: -1.0 });
+        for (let y = m.floor; y < m.top; y++) cubes.push({ x: x - 0.6, y: y + 0.5, z: -1.4, sx: 0.3, sz: 0.3, side: A.WOOD_SIDE, top: A.WOOD_TOP, color: theme.tint });
+      }
+      // segnale prima della fossa: lanterna sul bordo
+      this.lanterns.push({ x: m.shaftX - 0.2, y: m.surface + 1.6, z: -0.8 });
+    }
     if (cubes.length) this.levelGroup.add(cubesMesh(cubes, this.atlasMat));
     // lanterne e torce
     const lampMat = new THREE.MeshBasicMaterial({ color: '#ffd27a' });

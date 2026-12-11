@@ -2,7 +2,7 @@
 // Nessuna dipendenza da DOM o Three.js: usato anche dai test in Node.
 
 export const GAME_TITLE = 'Alex the Miner';
-export const GAME_VERSION = '0.11.0-beta';
+export const GAME_VERSION = '0.12.0-beta';
 
 const JUMP_HEIGHT = 3.2;   // blocchi
 const APEX_TIME = 0.38;    // secondi per raggiungere l'apice

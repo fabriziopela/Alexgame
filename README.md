@@ -1,6 +1,6 @@
 # Alex the Miner
 
-Platform 3D a blocchi a scorrimento orizzontale, pensato per smartphone tenuti in orizzontale e giocabile dal browser. Questa è una **beta (0.11.0)**.
+Platform 3D a blocchi a scorrimento orizzontale, pensato per smartphone tenuti in orizzontale e giocabile dal browser. Questa è una **beta (0.12.0)**.
 
 Alex è un minatore armato di piccone. Deve attraversare 10 livelli tra foreste, deserti e miniere entro 2 minuti per livello. Lungo il percorso evita buche, lava e spuntoni e affronta zombie e mummie.
 
@@ -52,6 +52,12 @@ Ogni trappola toglie un cuore e avvisa prima di colpire. L'invincibilità proteg
 | Dardi | 8, 10 | partono all'altezza dei piedi: saltali |
 | Getti di fuoco | 9, 10 | le scintille avvisano che la fiamma sta per uscire |
 
+### La miniera sotterranea (livello 3)
+
+A metà del livello 3 la strada in superficie finisce in una fossa: Alex ci cade per forza, senza perdere cuori, e si ritrova in una piccola miniera illuminata da lanterne, con qualche pipistrello. Lì sono nascosti **10 blocchi d'oro** (3–5 monete ciascuno, circa 40 in tutto), in posizioni diverse a ogni partita: sulle sporgenze di roccia o sul soffitto, da raggiungere con un salto. Una scala in fondo riporta al resto del livello.
+
+Il tesoro c'è finché il livello 3 non viene completato la prima volta; dopo, la miniera resta ma l'oro non compare più. Le monete raccolte in tentativi falliti si tengono comunque.
+
 ## Negozio
 
 Dalla schermata iniziale → **NEGOZIO**. Piccone, Invincibilità e Piccone-boomerang hanno 3 livelli, Guadagno ne ha 5; si comprano in ordine. Si compra con due tocchi: COMPRA e poi CONFERMA.
@@ -77,7 +83,7 @@ Una partita completa ai 10 livelli frutta circa 390 monete senza Guadagno (circa
 |---|---|---|
 | 1 | La Foresta | tutorial, zombie lenti |
 | 2 | Tramonto nel Bosco | piattaforme sospese, tronchi rotolanti |
-| 3 | Ingresso della Miniera | buio, lava, muri da scavare, pipistrelli, massi |
+| 3 | Ingresso della Miniera | buio, lava, muri da scavare, pipistrelli, massi, miniera sotterranea con tesoro |
 | 4 | Il Deserto | mummie e scorpioni |
 | 5 | Le Dune | spuntoni, ghigliottine |
 | 6 | Miniera Profonda | zombie da 2 colpi, presse, massi |
