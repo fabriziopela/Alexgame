@@ -11,7 +11,7 @@ import { createTrap, trapInRange } from './traps.js';
 import { SandQueen } from './boss.js';
 
 const PIT_Y = 1;
-const BOSS_FROZEN = new Set(['intro', 'waiting', 'emerge', 'fight', 'beam']);
+const BOSS_FROZEN = new Set(['intro', 'emerge', 'fight', 'beam']);
 const SPIKE_CYCLE = 3.5;
 const SPIKE_UP = 2.0;
 
@@ -120,7 +120,7 @@ export class Session {
     if (this.status !== 'playing') return;
     this.elapsed += dt;
     // il timer resta fermo per tutto lo scontro con il boss
-    if (!BOSS_FROZEN.has(this.bossState)) this.time = Math.max(0, this.time - dt);
+    if (!this.bossFreezesTimer()) this.time = Math.max(0, this.time - dt);
     const sec = Math.ceil(this.time);
     if (sec !== this.lastTick) {
       this.lastTick = sec;
@@ -192,7 +192,9 @@ export class Session {
   }
 
   hurtPlayer(fromX, knock = true, force = false) {
-    const ok = this.player.hurt(this, fromX, knock, force, this.damageScale);
+    // il mezzo cuore vale solo nello scontro e dentro la sala (calcolato al momento del colpo)
+    const scale = this.level.boss ? (['emerge', 'fight', 'beam'].includes(this.bossState) && this.inBossRoom() ? 0.5 : 1) : this.damageScale;
+    const ok = this.player.hurt(this, fromX, knock, force, scale);
     if (ok) {
       this.stats.hurts++;
       if (this.player.hearts <= 0) this.lose('hearts');
@@ -236,12 +238,24 @@ export class Session {
     this.emit('fragment', { value: pk.value, x: pk.body.x, y: pk.body.y });
   }
 
+  /** true se Alex è dentro la sala della piramide. */
+  inBossRoom() {
+    const b = this.level.boss, x = this.player.body.x;
+    return !!b && x >= b.wallX && x <= b.gateX + 0.5;
+  }
+
+  /** Timer fermo durante lo scontro; in attesa del primo passo solo se Alex è nella sala. */
+  bossFreezesTimer() {
+    return BOSS_FROZEN.has(this.bossState) || (this.bossState === 'waiting' && this.inBossRoom());
+  }
+
   /** Regia e regole dello scontro con il boss. */
   updateBoss(dt) {
     const b = this.level.boss, p = this.player;
+    // mezzo cuore solo nello scontro e dentro la sala
+    this.damageScale = ['emerge', 'fight', 'beam'].includes(this.bossState) && this.inBossRoom() ? 0.5 : 1;
     if (this.bossState === 'idle') {
       if (p.body.x < b.entryX) return;
-      this.damageScale = 0.5;
       if (this.bossLooted) { this.bossState = 'waiting'; this.waitFromX = p.body.x; return; }
       this.bossState = 'intro';
       this.bossTimer = 1;
@@ -271,7 +285,6 @@ export class Session {
       this.bossTimer -= dt;
       if (this.bossTimer <= 0) {
         this.bossState = 'done';
-        this.damageScale = 1;
         for (let y = b.floor; y < b.floor + 3; y++) this.grid.set(b.gateX, y, T.AIR);
         this.emit('gateOpen', { x: b.gateX, y: b.floor });
         if (!this.bossLooted) {

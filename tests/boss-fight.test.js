@@ -209,3 +209,45 @@ test('bot defeats the queen', () => {
   assert.equal(res.won, true, `stopped at x=${res.x}`);
   assert.equal(res.session.bossState, 'done');
 });
+
+test('mummies never spawn on top of Alex and emerge harmlessly', () => {
+  for (const spot of ['left', 'right']) {
+    const { s, b } = toFight();
+    const p = s.player.body;
+    p.x = spot === 'left' ? b.x0 + 2.3 : b.x1 - 1.6;
+    s.player.invuln = 0;
+    queen(s).hits = 5; queen(s).beginRise();
+    let hurtAtSpawn = false;
+    for (let t = 0; t < 2.0; t += DT) {
+      const before = s.player.hearts;
+      s.update(DT, inp());
+      const fresh = s.enemies.filter((e) => e.summoned);
+      if (fresh.length && s.player.hearts < before) hurtAtSpawn = true;
+    }
+    assert.ok(s.enemies.some((e) => e.summoned), 'a wave was summoned');
+    for (const m of s.enemies.filter((e) => e.summoned)) assert.ok(Math.abs(m.body.x - p.x) >= 2.5, `${spot}: mummy at ${m.body.x.toFixed(1)}, Alex at ${p.x.toFixed(1)}`);
+    assert.equal(hurtAtSpawn, false, `${spot}: hurt on spawn`);
+  }
+});
+
+test('leaving the room before the fight starts unfreezes the timer and keeps full damage', () => {
+  const { s, b } = arena();
+  run(s, 0.6, inp({ right: true }));
+  run(s, 1.1);
+  assert.equal(s.bossState, 'waiting');
+  s.player.body.x = b.wallX - 20; s.player.body.y = s.level.colGround[b.wallX - 20];
+  const t0 = s.time;
+  run(s, 2);
+  assert.ok(s.time < t0 - 1.5, 'timer runs outside the pyramid');
+  s.player.invuln = 0;
+  s.hurtPlayer(s.player.body.x + 1);
+  assert.equal(s.player.hearts, 2, 'full heart outside the fight');
+});
+
+test('half damage applies only inside the room during the fight', () => {
+  const { s, b } = toFight();
+  s.player.body.x = b.wallX - 10;
+  s.player.invuln = 0;
+  s.hurtPlayer(s.player.body.x + 1);
+  assert.equal(s.player.hearts, 2);
+});

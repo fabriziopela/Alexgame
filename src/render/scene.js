@@ -404,6 +404,7 @@ export class Renderer {
         case 'beam': { const bm = makeBeam(); bm.group.position.set(e.x, e.y, 0); this.levelGroup.add(bm.group); this.beams.push(bm); break; }
         case 'sand': P.burst(e.x, e.y + 0.2, ['#e8cf8c', '#cfb26e'], 24, { speed: 4, up: 3, size: 0.12 }); this.shake = Math.max(this.shake, 0.15); break;
         case 'summon': P.burst(e.x, e.y, ['#c060ff', '#ddd2b0'], 20, { speed: 4, up: 2, size: 0.1 }); break;
+        case 'mummyEmerge': P.burst(e.x, e.y + 0.2, ['#e8cf8c', '#cfb26e', '#ddd2b0'], 18, { speed: 3, up: 5, size: 0.12 }); break;
         case 'gateOpen': P.burst(e.x + 0.5, e.y + 1.5, ['#c08a3a', '#e8cf8c'], 24, { speed: 4, up: 4, size: 0.1 }); break;
         case 'fragment': P.burst(e.x, e.y + 0.6, ['#c060ff', '#f0b8ff', '#ffffff'], 40, { speed: 5, up: 6, size: 0.1, gravity: 6, life: 1 }); break;
         case 'win': P.burst(this.session.player.body.x, this.session.player.body.y + 2, ['#ffd84a', '#7ff0ff', '#ff6fb1', '#ffffff'], 60, { speed: 7, up: 8, size: 0.12, gravity: 9, life: 1.4 }); break;

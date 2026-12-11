@@ -106,12 +106,16 @@ export class SandQueen {
       s.projectiles.push(new Potion(x0, y0, (p.x - x0) / T, (p.y + 0.8 - y0 + (g * T * T) / 2) / T));
       s.emit('potion', { x: x0, y: y0 });
     } else if (this.phase === 2) {
-      // 3 mummie da un colpo: ai lati della sala e a distanza da Alex
-      const spots = [a.x0 + 2, a.x1 - 2, p.x < (a.x0 + a.x1) / 2 ? p.x + 5 : p.x - 5];
+      // 3 mummie da un colpo, mai sopra Alex (almeno 3 blocchi): la più a sinistra, la più a destra e una in mezzo
+      const free = [];
+      for (let x = a.x0 + 1.5; x <= a.x1 - 1.5; x += 1) if (Math.abs(x - p.x) >= 3) free.push(x);
+      const spots = free.length >= 3 ? [free[0], free[free.length - 1], free[Math.floor(free.length / 2)]] : free;
       for (const x of spots) {
-        const m = new Enemy('mummy', Math.max(a.x0 + 1, Math.min(a.x1 - 1, x)) + 0.5, a.floor, this.recipe);
+        const m = new Enemy('mummy', x, a.floor, this.recipe);
         m.hp = 1; m.maxHp = 1; m.summoned = true;
+        m.emerging = 0.6; // esce dalla sabbia: per un attimo non si muove e non fa male
         s.enemies.push(m);
+        s.emit('mummyEmerge', { x, y: a.floor });
       }
       s.emit('summon', { x: b.x, y: b.y });
     } else {

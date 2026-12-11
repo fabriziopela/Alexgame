@@ -52,7 +52,7 @@ export class Enemy {
   /** Il fantasma trasparente non può essere colpito. */
   canBeHit() { return this.alive && this.visible; }
   /** Il contatto fa male solo se il mostro è vivo, attivo e visibile. */
-  harmful() { return this.alive && this.active && this.visible && (this.type !== 'ghost' || this.visibleFor >= GHOST_FADE_IN); }
+  harmful() { return this.alive && this.active && this.visible && !(this.emerging > 0) && (this.type !== 'ghost' || this.visibleFor >= GHOST_FADE_IN); }
 
   updateVisibility(dt) {
     if (this.type !== 'ghost') return;
@@ -77,6 +77,7 @@ export class Enemy {
     const camX = session.cameraX ?? session.player.body.x;
     this.active = Math.abs(b.x - camX) <= RULES.ENEMY_ACTIVE_RANGE;
     if (!this.active) return;
+    if (this.emerging > 0) { this.emerging -= dt; return; } // sta uscendo dal terreno
     this.anim += dt;
     this.flash = Math.max(0, this.flash - dt);
     this.cooldown = Math.max(0, this.cooldown - dt);
