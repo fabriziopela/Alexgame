@@ -230,12 +230,13 @@ export const SEGMENTS = {
     ctx.addTrap({ type: 'fire', x: x0 + 6.5, y: ctx.groundY, phase: ph + 1.7 });
   },
   /**
-   * Livello 3: la superficie sale, una fossa obbligata scende in una miniera (alta 5)
+   * Livello 3: la superficie sale, una fossa obbligata scende in una miniera (alta 4)
    * chiusa sopra da roccia indistruttibile, poi una scala riporta al percorso.
    */
   mineDescent(ctx) {
     const { rng, grid, mat } = ctx;
-    const FLOOR = 2, ROOM = 5, TOP = FLOOR + ROOM;
+    // altezza 4: l'oro sul soffitto si colpisce con un salto normale
+    const FLOOR = 2, ROOM = 4, TOP = FLOOR + ROOM;
     // salita fino a una superficie alta, per avere spazio sotto
     while (ctx.groundY < 10) {
       ctx.groundY = Math.min(MAX_GROUND, ctx.groundY + 2);

@@ -23,8 +23,8 @@ export const LEVELS = [
     weights: { flat: 3, stepUp: 2, stepDown: 2, gap: 3, floating: 2, digWall: 1, enemyGroup: 2, bonusNiche: 2 },
   },
   {
-    ...base, id: 3, mine: true, hint: 'Benvenuto in miniera: evita la lava, scava i muri e cerca l\'oro nella miniera sotterranea a metà livello!', name: 'Ingresso della Miniera', theme: 'mine', indoor: true, seed: 3303,
-    length: 450, maxGap: 3, enemyRate: 0.32, enemyMix: { zombie: 0.75, mummy: 0, bat: 0.25 }, enemySpeed: 1.85,
+    ...base, id: 3, mine: true, hintNoTreasure: 'Bentornato in miniera: evita la lava e scava i muri. La miniera sotterranea è ormai vuota.', hint: 'Benvenuto in miniera: evita la lava, scava i muri e cerca l\'oro nella miniera sotterranea a metà livello!', name: 'Ingresso della Miniera', theme: 'mine', indoor: true, seed: 3303,
+    length: 420, maxGap: 3, enemyRate: 0.32, enemyMix: { zombie: 0.75, mummy: 0, bat: 0.25 }, enemySpeed: 1.85,
     bonusRate: 0.3,
     traps: { rock: 1 },
     weights: { flat: 3, stepUp: 2, stepDown: 2, gap: 2, lavaGap: 1, digWall: 3, lowTunnel: 2, enemyGroup: 2, bonusNiche: 2 },

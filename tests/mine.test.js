@@ -16,16 +16,16 @@ test('level 3 has a mine and others do not', () => {
   levels.forEach((lv) => { if (lv.recipe.id !== 3) assert.equal(lv.mine, undefined, `level ${lv.recipe.id}`); });
 });
 
-test('mine is 24-28 wide and 5 high, around the middle of the level', () => {
+test('mine is 24-28 wide and 4 high, around the middle of the level', () => {
   const m = l3.mine;
   const w = m.x1 - m.x0;
   assert.ok(w >= 24 && w <= 28, `width ${w}`);
   assert.equal(m.floor, 2);
-  assert.equal(m.top, 7);
+  assert.equal(m.top, 6);
   for (let x = m.x0; x < m.x1; x++) {
     assert.equal(l3.colGround[x], 2, `floor at ${x}`);
-    assert.equal(l3.grid.isSolid(x, 7), true, `ceiling at ${x}`);
-    for (const y of [3, 4, 5, 6]) assert.equal(l3.grid.isSolid(x, y), false, `cave air at ${x},${y}`);
+    assert.equal(l3.grid.isSolid(x, 6), true, `ceiling at ${x}`);
+    for (const y of [3, 4, 5]) assert.equal(l3.grid.isSolid(x, y), false, `cave air at ${x},${y}`);
   }
   const mid = m.shaftX / l3.grid.w;
   assert.ok(mid > 0.35 && mid < 0.65, `shaft at ${(mid * 100).toFixed(0)}%`);
@@ -175,4 +175,42 @@ test('losing keeps the treasure available', () => {
   const save = { treasures: [] };
   // una sconfitta non segna il tesoro: solo markTreasure (chiamato alla vittoria) lo fa
   assert.equal(shouldPlaceTreasure(save, fresh3()), true);
+});
+
+import { runBot } from '../src/game/bot.js';
+import { levelHint } from '../src/world/treasure.js';
+
+test('ceiling gold is reachable with a short jump (held 0.15 s)', () => {
+  const lv = fresh3();
+  lv.enemies.length = 0;
+  const m = lv.mine;
+  const x = m.x0 + 3;
+  lv.grid.set(x, m.top, T.GOLD);
+  const s = new Session(lv); s.start();
+  const b = s.player.body;
+  b.x = x + 0.5; b.y = m.floor; b.vx = 0; b.vy = 0;
+  for (let t = 0; t < 0.2; t += DT) s.update(DT, inp());
+  s.update(DT, inp({ jump: true, jumpPressed: true }));
+  let t = 0, swung = false;
+  while (t < 1) {
+    const hold = t < 0.15;
+    const doHit = !swung && t > 0.15;
+    s.update(DT, inp({ jump: hold, hit: doHit, hitPressed: doHit }));
+    if (doHit) swung = true;
+    t += DT;
+  }
+  assert.equal(lv.grid.damage.get(lv.grid.key(x, m.top)), 1, 'gold chipped by a short jump-swing');
+});
+
+test('level 3 leaves at least 25 s for the treasure', () => {
+  const res = runBot(generateLevel(LEVELS[2]), Session, { hearts: 99 });
+  assert.equal(res.won, true);
+  assert.ok(res.time * 1.22 + 25 <= 120, `bot ${res.time.toFixed(1)} s → human ~${(res.time * 1.22).toFixed(0)} s + 25 s of gold`);
+});
+
+test('level 3 hint mentions the gold only while the treasure is there', () => {
+  const r = LEVELS[2];
+  assert.match(levelHint(r, { treasures: [] }), /oro/);
+  assert.doesNotMatch(levelHint(r, { treasures: [3] }), /oro/);
+  assert.equal(levelHint(LEVELS[0], { treasures: [] }), LEVELS[0].hint);
 });

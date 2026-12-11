@@ -11,7 +11,7 @@ import { THEMES } from './render/themes.js';
 import { Input } from './core/input.js';
 import { GameAudio } from './core/audio.js';
 import { loadSave, saveProgress, recordResult, markTreasure } from './core/save.js';
-import { placeMineTreasure, shouldPlaceTreasure } from './world/treasure.js';
+import { placeMineTreasure, shouldPlaceTreasure, levelHint } from './world/treasure.js';
 import { createRng } from './core/rng.js';
 import { Hud } from './ui/hud.js';
 import { Screens } from './ui/screens.js';
@@ -171,7 +171,7 @@ class App {
     this.hud.show(true);
     this.controls.show(false);
     this.input.reset();
-    this.screens.intro(recipe);
+    this.screens.intro(recipe, levelHint(recipe, this.save));
     this.screens.show('intro');
     this.state = 'intro';
     clearTimeout(this.introTimer);

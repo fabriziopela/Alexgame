@@ -31,10 +31,10 @@ export class Screens {
     }
   }
 
-  intro(recipe) {
+  intro(recipe, hint = recipe.hint) {
     document.getElementById('intro-num').textContent = `LIVELLO ${recipe.id} / ${LEVELS.length}`;
     document.getElementById('intro-name').textContent = recipe.name;
-    document.getElementById('intro-hint').textContent = recipe.hint || '';
+    document.getElementById('intro-hint').textContent = hint || '';
   }
 
   result({ won, reason, session, record, last, bank }) {

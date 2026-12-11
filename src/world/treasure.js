@@ -22,3 +22,9 @@ export function placeMineTreasure(level, rng, count = TREASURE_COUNT) {
   }
   return placed;
 }
+
+/** Suggerimento dell'introduzione per il livello. */
+export function levelHint(recipe, save) {
+  if (recipe.mine && (save.treasures || []).includes(recipe.id)) return recipe.hintNoTreasure || recipe.hint;
+  return recipe.hint;
+}
