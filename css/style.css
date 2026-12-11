@@ -34,9 +34,12 @@ button { font-family: inherit; }
 }
 .hud-left { display: flex; flex-direction: column; gap: 6px; }
 #hearts { display: flex; gap: 4px; }
-.heart { width: 30px; height: 27px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.45)); transition: transform .2s; }
-.heart.lost { opacity: .28; filter: grayscale(1) drop-shadow(0 2px 0 rgba(0,0,0,.45)); }
-.heart.pop { animation: pop .45s ease-out; }
+.hslot { position: relative; width: 30px; height: 27px; display: inline-block; }
+.heart { position: absolute; inset: 0; width: 30px; height: 27px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.45)); }
+.heart.bg { opacity: .28; filter: grayscale(1) drop-shadow(0 2px 0 rgba(0,0,0,.45)); }
+.hslot.half .heart.fg { clip-path: inset(0 50% 0 0); }
+.hslot.lost .heart.fg { display: none; }
+.hslot.pop { animation: pop .45s ease-out; }
 @keyframes pop { 0% { transform: scale(1.6) rotate(-10deg); } 100% { transform: scale(1); } }
 #power { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,.45); border-radius: 8px; padding: 3px 8px 3px 5px; width: max-content; }
 #power-icon { font-size: 18px; line-height: 1; }

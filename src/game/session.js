@@ -28,6 +28,7 @@ export class Session {
     this.time = level.recipe.time;
     this.elapsed = 0;
     this.score = 0;
+    this.damageScale = 1; // 0,5 durante lo scontro con il boss (mezzo cuore)
     this.coins = 0;
     this.banked = false;
     this.status = 'intro';
@@ -177,7 +178,7 @@ export class Session {
   }
 
   hurtPlayer(fromX, knock = true, force = false) {
-    const ok = this.player.hurt(this, fromX, knock, force);
+    const ok = this.player.hurt(this, fromX, knock, force, this.damageScale);
     if (ok) {
       this.stats.hurts++;
       if (this.player.hearts <= 0) this.lose('hearts');

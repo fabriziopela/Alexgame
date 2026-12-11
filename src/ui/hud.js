@@ -21,7 +21,8 @@ export class Hud {
     this.powerFill = document.getElementById('power-fill');
     this.progFill = document.getElementById('progress-fill');
     this.progHead = document.getElementById('progress-head');
-    this.hearts.innerHTML = HEART_SVG.repeat(RULES.MAX_HEARTS);
+    // ogni cuore: sagoma grigia sotto, cuore rosso sopra (tagliato a metà per il mezzo cuore)
+    this.hearts.innerHTML = `<span class="hslot">${HEART_SVG.replace('class="heart"', 'class="heart bg"')}${HEART_SVG.replace('class="heart"', 'class="heart fg"')}</span>`.repeat(RULES.MAX_HEARTS);
     this.last = {};
     this.shownScore = 0;
   }
@@ -32,9 +33,11 @@ export class Hud {
     const p = s.player;
     if (this.last.hearts !== p.hearts) {
       [...this.hearts.children].forEach((h, i) => {
-        const lost = i >= p.hearts;
-        h.classList.toggle('lost', lost);
-        if (this.last.hearts !== undefined && (lost !== (i >= this.last.hearts))) {
+        const fill = Math.max(0, Math.min(1, p.hearts - i)); // 1 pieno, 0,5 mezzo, 0 vuoto
+        const prev = this.last.hearts === undefined ? fill : Math.max(0, Math.min(1, this.last.hearts - i));
+        h.classList.toggle('lost', fill <= 0);
+        h.classList.toggle('half', fill > 0 && fill < 1);
+        if (this.last.hearts !== undefined && fill !== prev) {
           h.classList.remove('pop'); void h.getBoundingClientRect(); h.classList.add('pop');
         }
       });

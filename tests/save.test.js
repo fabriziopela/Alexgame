@@ -6,7 +6,7 @@ const mem = (init = {}) => {
   const d = { ...init };
   return { getItem: (k) => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = String(v); }, data: d };
 };
-const DEF = { unlocked: 1, best: {}, audio: true, coins: 0, upgrades: { pickaxe: 0, star: 0, boomerang: 0, income: 0 }, treasures: [] };
+const DEF = { unlocked: 1, best: {}, audio: true, coins: 0, upgrades: { pickaxe: 0, star: 0, boomerang: 0, income: 0 }, treasures: [], bosses: [] };
 const throwing = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
 
 test('defaults when empty', () => {
@@ -92,4 +92,19 @@ test('treasures round trip and clamp', () => {
   s.treasures.push(7);
   saveProgress(s, st);
   assert.deepEqual(loadSave(st).treasures, [3, 7]);
+});
+
+import { markBoss } from '../src/core/save.js';
+
+test('old saves have no bosses', () => {
+  assert.deepEqual(loadSave(mem({ [SAVE_KEY]: JSON.stringify({ unlocked: 5 }) })).bosses, []);
+});
+
+test('bosses round trip and clamp', () => {
+  const st = mem({ [SAVE_KEY]: JSON.stringify({ unlocked: 5, bosses: [4, 4, 'x', 99] }) });
+  const s = loadSave(st);
+  assert.deepEqual(s.bosses, [4]);
+  markBoss(s, 4); markBoss(s, 9);
+  saveProgress(s, st);
+  assert.deepEqual(loadSave(st).bosses, [4, 9]);
 });

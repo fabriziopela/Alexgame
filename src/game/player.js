@@ -132,10 +132,10 @@ export class Player {
   }
 
   /** Subisce danno; ritorna true se ha perso un cuore. */
-  hurt(session, fromX, knock = true, force = false) {
+  hurt(session, fromX, knock = true, force = false, amount = 1) {
     if (this.star > 0) return false;
     if (this.invuln > 0 && !force) return false;
-    this.hearts = Math.max(0, this.hearts - 1);
+    this.hearts = Math.max(0, this.hearts - amount);
     this.invuln = RULES.HURT_INVULN;
     if (knock) {
       const dir = this.body.x >= fromX ? 1 : -1;
@@ -149,7 +149,7 @@ export class Player {
 
   heal() {
     if (this.hearts >= RULES.MAX_HEARTS) return false;
-    this.hearts++;
+    this.hearts = Math.min(RULES.MAX_HEARTS, this.hearts + 1);
     return true;
   }
 }
