@@ -458,7 +458,8 @@ export class Renderer {
       const v = this.enemyView(e);
       const near = Math.abs(e.body.x - this.camX) < 20;
       // il boss resta visibile anche durante il fascio di luce
-      const show = near && (e.alive || (e.isBoss && s.bossState === 'beam'));
+      // sempre un booleano: three.js nasconde un oggetto solo se visible === false
+      const show = Boolean(near && (e.alive || (e.isBoss && s.bossState === 'beam')));
       v.group.visible = show;
       v.shadow.visible = show && e.alive;
       if (!show) continue;

@@ -155,6 +155,10 @@ node tests/e2e/lifecycle.mjs
 ```
 
 ```bash
+node tests/e2e/enemy-death.mjs
+```
+
+```bash
 node tests/e2e/offline.mjs
 ```
 
