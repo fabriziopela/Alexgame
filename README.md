@@ -1,6 +1,6 @@
 # Alex the Miner
 
-Platform 3D a blocchi a scorrimento orizzontale, pensato per smartphone tenuti in orizzontale e giocabile dal browser. Questa è una **beta (0.12.0)**.
+Platform 3D a blocchi a scorrimento orizzontale, pensato per smartphone tenuti in orizzontale e giocabile dal browser. Questa è una **beta (0.13.0)**.
 
 Alex è un minatore armato di piccone. Deve attraversare 10 livelli tra foreste, deserti e miniere entro 2 minuti per livello. Lungo il percorso evita buche, lava e spuntoni e affronta zombie e mummie.
 
@@ -52,6 +52,16 @@ Ogni trappola toglie un cuore e avvisa prima di colpire. L'invincibilità proteg
 | Dardi | 8, 10 | partono all'altezza dei piedi: saltali |
 | Getti di fuoco | 9, 10 | le scintille avvisano che la fiamma sta per uscire |
 
+### La piramide e la Regina delle Sabbie (livello 4)
+
+Alla fine del livello 4 c'è una piramide. Appena Alex entra, la telecamera mostra per un secondo il **frammento con venature viola** (200 monete) sul suo piedistallo. Al primo passo avanti, con un'esplosione sotterranea, emerge la **Regina delle Sabbie**. Per sconfiggerla servono **15 colpi**, che si possono dare solo mentre è a terra (bagliore dorato). Lo scontro ha tre fasi, che cambiano ogni 5 colpi:
+
+1. vola e lancia 3 pozioni di veleno, una ogni 2 secondi, poi resta a terra 5 secondi;
+2. manda due ondate di 3 mummie (bastano un colpo) a 3 secondi di distanza, poi torna a terra;
+3. fa cadere la sabbia dal soffitto 3 volte, a 2 secondi di distanza (la polvere avvisa dove), poi torna a terra.
+
+Durante lo scontro il **timer è fermo** e ogni colpo subito toglie **mezzo cuore**. Alla sconfitta un fascio di luce la porta via, il cancello si apre e si può prendere il frammento. Il premio da 200 monete vale solo la prima volta: nelle partite successive lo scontro resta, ma il piedistallo è vuoto.
+
 ### La miniera sotterranea (livello 3)
 
 A metà del livello 3 la strada in superficie finisce in una fossa: Alex ci cade per forza, senza perdere cuori, e si ritrova in una piccola miniera illuminata da lanterne, con qualche pipistrello. Lì sono nascosti **10 blocchi d'oro** (3–5 monete ciascuno, circa 40 in tutto), in posizioni diverse a ogni partita: sulle sporgenze di roccia o sul soffitto, da raggiungere con un salto. Una scala in fondo riporta al resto del livello.
@@ -84,7 +94,7 @@ Una partita completa ai 10 livelli frutta circa 390 monete senza Guadagno (circa
 | 1 | La Foresta | tutorial, zombie lenti |
 | 2 | Tramonto nel Bosco | piattaforme sospese, tronchi rotolanti |
 | 3 | Ingresso della Miniera | buio, lava, muri da scavare, pipistrelli, massi, miniera sotterranea con tesoro |
-| 4 | Il Deserto | mummie e scorpioni |
+| 4 | Il Deserto | mummie e scorpioni, la piramide con il boss |
 | 5 | Le Dune | spuntoni, ghigliottine |
 | 6 | Miniera Profonda | zombie da 2 colpi, presse, massi |
 | 7 | La Foresta di Notte | spuntoni a scomparsa, fantasmi, zombie con elmetto |
