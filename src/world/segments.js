@@ -229,6 +229,48 @@ export const SEGMENTS = {
     ctx.addTrap({ type: 'fire', x: x0 + 3.5, y: ctx.groundY, phase: ph });
     ctx.addTrap({ type: 'fire', x: x0 + 6.5, y: ctx.groundY, phase: ph + 1.7 });
   },
+  /**
+   * Livello 3: la superficie sale, una fossa obbligata scende in una miniera (alta 5)
+   * chiusa sopra da roccia indistruttibile, poi una scala riporta al percorso.
+   */
+  mineDescent(ctx) {
+    const { rng, grid, mat } = ctx;
+    const FLOOR = 2, ROOM = 5, TOP = FLOOR + ROOM;
+    // salita fino a una superficie alta, per avere spazio sotto
+    while (ctx.groundY < 10) {
+      ctx.groundY = Math.min(MAX_GROUND, ctx.groundY + 2);
+      flatRun(ctx, 2);
+    }
+    flatRun(ctx, 3);
+    const surface = ctx.groundY;
+    // fossa larga 2 fino al pavimento della miniera (soffitto come la superficie)
+    const shaftX = ctx.x;
+    for (let i = 0; i < 2; i++) writeColumn(ctx, ctx.x++, { ground: FLOOR, ceilBase: surface });
+    // miniera: pavimento a y=2, roccia piena da y=7 in su (chiude la superficie)
+    const x0 = ctx.x;
+    const w = rng.int(24, 28);
+    for (let i = 0; i < w; i++) writeColumn(ctx, ctx.x++, { ground: FLOOR, ceilBase: FLOOR, ceil: ROOM });
+    const x1 = ctx.x;
+    // sporgenze di roccia alte 1 (si saltano)
+    const outcrops = [];
+    for (let x = x0 + 4; x < x1 - 5; x += rng.int(5, 7)) { grid.set(x, FLOOR, mat.ceil); outcrops.push([x, FLOOR]); }
+    // pipistrelli
+    const nb = rng.int(2, 3);
+    for (let i = 0; i < nb; i++) ctx.addEnemyOfType('bat', x0 + 6 + Math.floor((i * (w - 10)) / Math.max(1, nb - 1)) + 0.5, FLOOR);
+    // scala d'uscita: gradini di 2, ciascuno largo 2
+    const exitGround = rng.int(6, 8);
+    let g = FLOOR;
+    while (g < exitGround) {
+      g = Math.min(exitGround, g + 2);
+      for (let i = 0; i < 2; i++) writeColumn(ctx, ctx.x++, { ground: g, ceilBase: g, ceil: ROOM });
+    }
+    ctx.groundY = exitGround;
+    flatRun(ctx, 3);
+    // punti possibili per l'oro: soffitto raggiungibile col salto e sporgenze
+    const goldSpots = [...outcrops];
+    for (let x = x0 + 2; x < x1 - 2; x++) if (!outcrops.some(([ox]) => ox === x)) goldSpots.push([x, TOP]);
+    ctx.setMine({ x0, x1, floor: FLOOR, top: TOP, shaftX, surface, goldSpots });
+  },
   bonusNiche(ctx) {
     const x0 = ctx.x;
     flatRun(ctx, 5);

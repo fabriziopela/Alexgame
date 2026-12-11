@@ -23,7 +23,7 @@ export const LEVELS = [
     weights: { flat: 3, stepUp: 2, stepDown: 2, gap: 3, floating: 2, digWall: 1, enemyGroup: 2, bonusNiche: 2 },
   },
   {
-    ...base, id: 3, hint: 'Benvenuto in miniera: evita la lava e scava i muri col piccone per passare.', name: 'Ingresso della Miniera', theme: 'mine', indoor: true, seed: 3303,
+    ...base, id: 3, mine: true, hint: 'Benvenuto in miniera: evita la lava e scava i muri col piccone per passare.', name: 'Ingresso della Miniera', theme: 'mine', indoor: true, seed: 3303,
     length: 503, maxGap: 3, enemyRate: 0.32, enemyMix: { zombie: 0.75, mummy: 0, bat: 0.25 }, enemySpeed: 1.85,
     bonusRate: 0.3,
     traps: { rock: 1 },

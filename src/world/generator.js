@@ -33,6 +33,8 @@ function buildOnce(recipe, seed) {
       level.enemies.push({ type, x, y: spawnY(type, Math.floor(x), y) });
     },
     addTrap(def) { level.traps.push(def); },
+    addEnemyOfType(type, x, y) { level.enemies.push({ type, x, y: spawnY(type, Math.floor(x), y) }); },
+    setMine(m) { level.mine = m; },
     addBonus(x, y, loot) {
       grid.set(x, y, T.BONUS);
       level.bonusLoot.set(`${x},${y}`, loot || rng.weighted(recipe.powerTable));
@@ -54,11 +56,14 @@ function buildOnce(recipe, seed) {
   const span = recipe.length - START_COLS - END_COLS - 16;
   const forceAt = required.map((_, i) => START_COLS + Math.floor((span * (i + 0.5)) / required.length));
   let last = '';
+  let mineDone = !recipe.mine;
   while (ctx.x < recipe.length - END_COLS - 16) {
     let name = rng.weighted(weights);
     if (name === last && name !== 'flat') name = 'flat';
     // i segmenti obbligatori hanno la precedenza (e non vengono mai scartati)
     if (required.length && ctx.x >= forceAt[0]) { name = required.shift(); forceAt.shift(); }
+    // livello con miniera: la fossa obbligata a metà percorso ha la precedenza
+    if (!mineDone && ctx.x >= recipe.length * 0.45) { if (name !== 'mineDescent') required.unshift(name), forceAt.unshift(ctx.x); name = 'mineDescent'; mineDone = true; }
     const before = ctx.x;
     SEGMENTS[name](ctx);
     if (name === 'flat' || ctx.x - before > 0) last = name;
